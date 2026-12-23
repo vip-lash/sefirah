@@ -1,0 +1,10 @@
+# Build artifacts & signing keys
+build/
+*.keystore
+*.jks
+*.idsig
+*.apk
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

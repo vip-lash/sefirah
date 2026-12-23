@@ -1,0 +1,955 @@
+/* ============================================================
+   LORD OF THE MYSTERIES — 2D INTERACTIVE GAME WORLD
+   Victorian Gothic · Gaslight Amber · Gray Fog · Spirit Plane
+   ============================================================ */
+
+/* Full-bleed edge-to-edge world viewport when mounted on #screen-world */
+#screen-world.screen.active {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--nav-h, 70px) + var(--safe-bot, 16px) + 6px);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  z-index: 15;
+  overflow: hidden;
+  touch-action: none;
+  animation: lwFadeIn 0.35s ease;
+  background: #06050b;
+}
+
+@keyframes lwFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lw-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  background: #050409;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink, #f4ead6);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* Primary 60fps Game Canvas */
+.lw-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Subtle vignette framing the gaslight world */
+.lw-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 48%, rgba(4, 3, 8, 0.56) 100%),
+    linear-gradient(180deg, rgba(4, 3, 8, 0.42) 0%, transparent 18%, transparent 82%, rgba(4, 3, 8, 0.58) 100%);
+  transition: background 0.45s ease;
+}
+
+.lw-root.lw-spirit-on .lw-vignette {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(88, 66, 178, 0.06) 35%, rgba(16, 10, 42, 0.52) 76%, rgba(8, 4, 24, 0.78) 100%),
+    linear-gradient(180deg, rgba(22, 12, 54, 0.44) 0%, transparent 20%, transparent 80%, rgba(16, 8, 38, 0.62) 100%);
+}
+
+/* ==================== COMPACT TOP HUD ==================== */
+.lw-hud-top {
+  position: absolute;
+  top: var(--lw-hud-top, calc(var(--safe-top, 20px) + 52px));
+  left: 10px;
+  right: 10px;
+  z-index: 12;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.lw-hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: calc(100% - 88px);
+  pointer-events: none;
+}
+
+/* Compact zone + vital plaque */
+.lw-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px 7px;
+  border-radius: 12px;
+  background: rgba(10, 8, 16, 0.72);
+  border: 1px solid rgba(217, 178, 99, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(245, 221, 162, 0.14);
+  pointer-events: auto;
+}
+
+.lw-zone-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lw-zone-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e6c373;
+  box-shadow: 0 0 8px #e6c373;
+  flex-shrink: 0;
+}
+
+.lw-zone-name {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f5dda2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lw-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.lw-seq-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(217, 178, 99, 0.14);
+  border: 1px solid rgba(217, 178, 99, 0.36);
+  color: #f5dda2;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.lw-coin-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: #ffd97d;
+  text-shadow: 0 0 8px rgba(245, 221, 162, 0.35);
+  white-space: nowrap;
+}
+
+.lw-bars {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lw-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 72px;
+}
+
+.lw-bar-lbl {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(244, 234, 214, 0.72);
+  width: 19px;
+  flex-shrink: 0;
+}
+
+.lw-bar-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lw-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.22s ease;
+}
+
+.lw-bar-hp .lw-bar-fill {
+  background: linear-gradient(90deg, #9f2532, #ef5d69);
+  box-shadow: 0 0 8px rgba(239, 93, 105, 0.55);
+}
+
+.lw-bar-san .lw-bar-fill {
+  background: linear-gradient(90deg, #4b61b8, #9bb8ff);
+  box-shadow: 0 0 8px rgba(135, 168, 255, 0.55);
+}
+
+/* Collapsible Active Quest Pill */
+.lw-quest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(12, 9, 20, 0.74);
+  border: 1px solid rgba(217, 178, 99, 0.3);
+  color: #e9d9b4;
+  font-size: 10.5px;
+  line-height: 1.15;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.lw-quest-pill:active {
+  transform: scale(0.97);
+}
+
+.lw-quest-icon {
+  color: #f5dda2;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.lw-quest-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lw-quest-pill.expanded {
+  border-radius: 12px;
+  padding: 7px 10px;
+  background: rgba(14, 10, 24, 0.88);
+  border-color: rgba(245, 221, 162, 0.5);
+}
+
+.lw-quest-pill.expanded .lw-quest-text {
+  white-space: normal;
+}
+
+/* Brass Circular Minimap Radar */
+.lw-minimap-btn {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(217, 178, 99, 0.68);
+  background: radial-gradient(circle at 50% 40%, #151226 0%, #07050c 100%);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.62),
+    0 0 16px rgba(217, 178, 99, 0.22),
+    inset 0 0 12px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: transform 0.16s ease, border-color 0.2s ease;
+}
+
+.lw-minimap-btn:active {
+  transform: scale(0.93);
+  border-color: #f5dda2;
+}
+
+.lw-minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.lw-minimap-tag {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 221, 162, 0.9);
+  background: rgba(6, 4, 12, 0.72);
+  padding: 1px 5px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* ==================== SPIRIT VISION BANNER ==================== */
+.lw-spirit-badge {
+  position: absolute;
+  top: calc(var(--lw-hud-top, calc(var(--safe-top, 20px) + 52px)) + 82px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  z-index: 11;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(46, 30, 102, 0.78);
+  border: 1px solid rgba(190, 166, 255, 0.65);
+  color: #e6dcff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(138, 108, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.lw-root.lw-spirit-on .lw-spirit-badge {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== CINEMATIC ZONE TITLE CARD ==================== */
+.lw-title-card {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 16;
+  width: min(88%, 340px);
+  padding: 14px 20px;
+  text-align: center;
+  border-top: 1px solid rgba(245, 221, 162, 0.45);
+  border-bottom: 1px solid rgba(245, 221, 162, 0.45);
+  background: linear-gradient(90deg, transparent 0%, rgba(8, 6, 14, 0.84) 20%, rgba(8, 6, 14, 0.84) 80%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.lw-title-card.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.lw-title-kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ee5c68;
+  margin-bottom: 4px;
+}
+
+.lw-title-main {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.14em;
+  font-size: 21px;
+  font-weight: 700;
+  color: #f5dda2;
+  text-shadow: 0 0 18px rgba(217, 178, 99, 0.55);
+}
+
+.lw-title-sub {
+  font-size: 11px;
+  color: rgba(244, 234, 214, 0.78);
+  margin-top: 3px;
+  font-style: italic;
+}
+
+/* ==================== FLOATING VIRTUAL THUMBSTICK ==================== */
+.lw-joystick {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  margin-left: -56px;
+  margin-top: -56px;
+  border: 1.5px solid rgba(245, 221, 162, 0.55);
+  background: radial-gradient(circle, rgba(217, 178, 99, 0.08) 0%, rgba(12, 9, 20, 0.36) 100%);
+  box-shadow: 0 0 22px rgba(217, 178, 99, 0.2), inset 0 0 14px rgba(217, 178, 99, 0.14);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.lw-joystick.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lw-joystick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  border: 1.5px solid #f5dda2;
+  background: radial-gradient(circle at 35% 30%, rgba(245, 221, 162, 0.72), rgba(140, 102, 42, 0.62));
+  box-shadow: 0 0 16px rgba(245, 221, 162, 0.52);
+  will-change: transform;
+}
+
+/* Subtle bottom-left resting guide */
+.lw-move-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  z-index: 8;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px dashed rgba(245, 221, 162, 0.28);
+  background: rgba(10, 8, 16, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: rgba(245, 221, 162, 0.56);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.lw-move-hint-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(245, 221, 162, 0.48);
+  background: rgba(245, 221, 162, 0.12);
+}
+
+.lw-root.lw-moved .lw-move-hint {
+  opacity: 0.2;
+}
+
+/* ==================== CONTEXT INTERACT PILL ==================== */
+.lw-interact-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%) translateY(18px) scale(0.92);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 170px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #f5dda2;
+  background: linear-gradient(135deg, rgba(28, 20, 14, 0.92) 0%, rgba(16, 12, 26, 0.94) 100%);
+  color: #f5dda2;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.62),
+    0 0 20px rgba(245, 221, 162, 0.42),
+    inset 0 1px 0 rgba(255, 244, 210, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  white-space: nowrap;
+}
+
+.lw-interact-pill.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+  animation: lwPulseGold 1.8s ease-in-out infinite;
+}
+
+.lw-interact-pill:active {
+  transform: translateX(-50%) translateY(2px) scale(0.95) !important;
+}
+
+.lw-interact-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f5dda2;
+  color: #140e08;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.lw-interact-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes lwPulseGold {
+  0%, 100% { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 16px rgba(245, 221, 162, 0.36); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.62), 0 0 28px rgba(245, 221, 162, 0.72); }
+}
+
+/* ==================== RIGHT-THUMB ACTION CLUSTER ==================== */
+.lw-actions {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+  z-index: 14;
+  display: grid;
+  grid-template-areas:
+    ". vision"
+    "dash spell";
+  gap: 10px;
+  align-items: end;
+  justify-items: end;
+  pointer-events: none;
+}
+
+.lw-act-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(217, 178, 99, 0.56);
+  background: radial-gradient(circle at 35% 28%, rgba(42, 34, 58, 0.9), rgba(10, 8, 18, 0.92));
+  color: #f5dda2;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 240, 200, 0.22);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+  transition: transform 0.1s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lw-act-btn:active,
+.lw-act-btn.pressed {
+  transform: scale(0.9);
+  border-color: #fff0be;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 22px rgba(245, 221, 162, 0.55);
+}
+
+.lw-act-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.lw-act-lbl {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 234, 214, 0.85);
+}
+
+.lw-btn-spell {
+  grid-area: spell;
+  width: 64px;
+  height: 64px;
+  border-color: rgba(245, 221, 162, 0.78);
+  background: radial-gradient(circle at 35% 28%, rgba(86, 62, 28, 0.92), rgba(18, 12, 24, 0.94));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62), 0 0 18px rgba(230, 185, 95, 0.34);
+}
+
+.lw-btn-spell .lw-act-icon { font-size: 24px; }
+
+.lw-btn-dash {
+  grid-area: dash;
+  width: 50px;
+  height: 50px;
+  margin-bottom: 2px;
+}
+
+.lw-btn-vision {
+  grid-area: vision;
+  width: 50px;
+  height: 50px;
+  margin-right: 4px;
+  border-color: rgba(168, 146, 255, 0.62);
+}
+
+.lw-btn-vision.active {
+  background: radial-gradient(circle at 35% 28%, rgba(108, 76, 220, 0.92), rgba(26, 16, 62, 0.95));
+  border-color: #dcd0ff;
+  color: #ffffff;
+  box-shadow: 0 0 24px rgba(154, 124, 255, 0.75);
+}
+
+/* Cooldown sweep mask */
+.lw-cd-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  background: rgba(5, 4, 10, 0.68);
+  pointer-events: none;
+}
+
+/* ==================== BOSS BAR (WHEN ENGAGED) ==================== */
+.lw-boss-bar {
+  position: absolute;
+  top: calc(var(--lw-hud-top, calc(var(--safe-top, 20px) + 52px)) + 98px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82%, 290px);
+  z-index: 12;
+  padding: 5px 10px 7px;
+  border-radius: 10px;
+  background: rgba(16, 6, 12, 0.84);
+  border: 1px solid rgba(238, 92, 104, 0.65);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.58), 0 0 18px rgba(196, 54, 66, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.lw-boss-bar.visible { opacity: 1; }
+
+.lw-boss-name {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd0d5;
+  margin-bottom: 4px;
+}
+
+.lw-boss-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.lw-boss-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8b1426, #ee5c68, #ffb39b);
+  box-shadow: 0 0 10px rgba(238, 92, 104, 0.7);
+  transition: width 0.16s ease;
+}
+
+/* ==================== SLIDE-UP DIALOGUE / DISCOVERY / WORLD MAP MODALS ==================== */
+.lw-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 12px 14px;
+  background: rgba(4, 3, 9, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  touch-action: pan-y;
+}
+
+.lw-overlay-backdrop.center {
+  align-items: center;
+}
+
+.lw-overlay-backdrop.open {
+  display: flex;
+  animation: lwFadeIn 0.2s ease;
+}
+
+.world-overlay-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 78%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(22, 17, 32, 0.96) 0%, rgba(10, 8, 16, 0.98) 100%);
+  border: 1.5px solid rgba(217, 178, 99, 0.56);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.78),
+    0 0 32px rgba(217, 178, 99, 0.18),
+    inset 0 1px 0 rgba(245, 221, 162, 0.22);
+  color: #f4ead6;
+  animation: lwSlideUp 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+@keyframes lwSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lw-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lw-modal-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e6c373;
+  margin-bottom: 2px;
+}
+
+.lw-modal-title {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.08em;
+  font-size: 19px;
+  font-weight: 700;
+  color: #f5dda2;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.lw-modal-role {
+  font-size: 11px;
+  color: rgba(244, 234, 214, 0.68);
+  margin-top: 2px;
+}
+
+.lw-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 178, 99, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5dda2;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.lw-modal-body {
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 13.5px;
+  line-height: 1.56;
+  color: #efe4cc;
+  margin: 0 0 12px;
+  white-space: pre-line;
+}
+
+.lw-modal-quote {
+  padding: 10px 12px;
+  border-left: 2px solid #d9b263;
+  background: rgba(217, 178, 99, 0.07);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+  margin-bottom: 12px;
+}
+
+.lw-reward-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.lw-reward-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(217, 178, 99, 0.16);
+  border: 1px solid rgba(217, 178, 99, 0.44);
+  color: #f5dda2;
+}
+
+.lw-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lw-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.lw-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(217, 178, 99, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4ead6;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s ease, transform 0.1s ease;
+}
+
+.lw-btn:active { transform: scale(0.97); }
+
+.lw-btn-gold {
+  background: linear-gradient(135deg, #c99d4a 0%, #f0d088 100%);
+  color: #140e08;
+  border-color: #f8e2ae;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(217, 178, 99, 0.34);
+}
+
+.lw-btn-crimson {
+  background: linear-gradient(135deg, #7f1b28 0%, #c43642 100%);
+  color: #fff0f0;
+  border-color: rgba(238, 92, 104, 0.72);
+}
+
+/* World Map Fast-Travel List */
+.lw-map-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.lw-zone-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(217, 178, 99, 0.28);
+  color: #f4ead6;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.lw-zone-tile.current {
+  border-color: #f5dda2;
+  background: rgba(217, 178, 99, 0.15);
+  box-shadow: inset 0 0 18px rgba(217, 178, 99, 0.12);
+}
+
+.lw-zone-tile:active { transform: scale(0.98); }
+
+.lw-zone-tile-title {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f5dda2;
+}
+
+.lw-zone-tile-sub {
+  font-size: 11px;
+  color: rgba(244, 234, 214, 0.7);
+  margin-top: 2px;
+}
+
+.lw-zone-tile-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(217, 178, 99, 0.18);
+  border: 1px solid rgba(217, 178, 99, 0.42);
+  color: #f5dda2;
+  white-space: nowrap;
+}
+
+.lw-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lw-quest-row {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(217, 178, 99, 0.22);
+}
+
+.lw-quest-row.done {
+  border-color: rgba(114, 212, 152, 0.45);
+  background: rgba(40, 110, 72, 0.16);
+}
+
+.lw-quest-row-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f5dda2;
+}
+
+.lw-quest-row-desc {
+  font-size: 11px;
+  color: rgba(244, 234, 214, 0.75);
+  margin-top: 2px;
+}
+
+/* Respawn Flash Banner */
+.lw-portal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: radial-gradient(circle, rgba(245, 221, 162, 0.85) 0%, rgba(160, 170, 220, 0.55) 55%, rgba(8, 6, 16, 0.92) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+
+.lw-portal-flash.active { opacity: 1; }
