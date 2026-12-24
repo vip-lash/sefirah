@@ -211,7 +211,21 @@ window.LOTM_WORLD_DATA = (() => {
           label: "Lightning Rift → Forsaken Land",
           color: "#b7c4ff"
         }
-      ]
+      ],
+      tarotGathering: {
+        title: "Tarot Club Gathering",
+        subtitle: "Monday · Three O'Clock · Above the Gray Fog",
+        reward: { coins: 25, digestion: 10, xp: 40, label: "Tarot Club Gathering" },
+        lines: [
+          { speaker: "Justice · Audrey Hall", color: "#cbd4e6", text: "\"Good afternoon, Mr. Fool!\" *curtsies gracefully beside Susie's quiet memory*" },
+          { speaker: "The Hanged Man · Alger", color: "#5e9cdb", text: "*bows deeply* \"As always, Mr. Fool's timing suggests the currents of the Fifth Epoch are shifting once more.\"" },
+          { speaker: "The Sun · Derrick Berg", color: "#f2c155", text: "\"Praise the Fool! Will the City of Silver finally glimpse the dawn this year?\"" },
+          { speaker: "The Magician · Fors Wall", color: "#90b8db", text: "*glances nervously at the foot of the table* \"Good afternoon, Mr. Fool… please tell me Mr. World isn't taking another bounty today.\"" },
+          { speaker: "Judgement · Xio Derecha", color: "#e0c988", text: "\"Good afternoon, Mr. Fool. Order holds firm across Backlund's shadow markets.\"" },
+          { speaker: "The Moon · Emlyn White", color: "#e3687a", text: "\"Hmph! The glorious Sanguine Messiah is present—though I still need two more rare porcelain dolls.\"" },
+          { speaker: "The Hermit · Cattleya", color: "#98a9de", text: "*adjusts heavy spectacles and bows* \"I bring fresh pages from Emperor Roselle's scattered diaries for Your perusal.\"" }
+        ]
+      }
     },
 
     backlund: {
@@ -482,6 +496,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#9189bd",
       pathway: "darkness",
       sprite: "captain",
+      emblem: "nighthawk",
+      visual: { hat: "tophat", cloakColor: "#1b1e29", accessory: "cane" },
+      quips: [
+        "We are guardians, but also miserable wretches…",
+        "Wait—where did I leave my pipe again?",
+        "Never gaze carelessly into the dark."
+      ],
       questId: "q_tingen_notebook",
       openPathway: "darkness",
       lines: [
@@ -504,6 +525,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#98a9de",
       pathway: "hermit",
       sprite: "elder",
+      emblem: "book",
+      visual: { hat: "tophat", cloakColor: "#2c2738", accessory: "book" },
+      quips: [
+        "Do as you will, but do no harm.",
+        "Hand-ground coffee makes the accounts add up!",
+        "Try Spirit Vision in the fog, lad."
+      ],
       openPathway: "hermit",
       lines: [
         "Ah, Klein! Still juggling expenses for hand-ground coffee? A Mystery Pryer lives by one motto: do as you will, but do no harm.",
@@ -524,6 +552,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#7f79b8",
       pathway: "darkness",
       sprite: "poet",
+      emblem: "nighthawk",
+      visual: { hat: "tophat", cloakColor: "#222136", accessory: "none" },
+      quips: [
+        "Feels like the opening stanza of an era…",
+        "Quiet, old man! I'm reciting poetry.",
+        "Rain over Tingen gaslight never lies."
+      ],
       openPathway: "darkness",
       lines: [
         "Rain over Tingen gaslight… feels like the opening stanza of an era, doesn't it?",
@@ -544,6 +579,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#9bb5b3",
       pathway: "death",
       sprite: "medium",
+      emblem: "rose",
+      visual: { hat: "hood", cloakColor: "#233033", accessory: "lantern" },
+      quips: [
+        "The dead are politer than the living.",
+        "Step softly—spirits are listening.",
+        "Dance lightly with the shadow, darling."
+      ],
       openPathway: "death",
       lines: [
         "Don't look so tense, darling. The dead are usually far politer than the living.",
@@ -560,6 +602,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#c7b299",
       pathway: "death",
       sprite: "gentleman",
+      emblem: "whistle",
+      visual: { hat: "tophat", cloakColor: "#262326", accessory: "whistle" },
+      quips: [
+        "Do you still remember your name?",
+        "Every journey has its destination.",
+        "Blow the copper whistle if you need me."
+      ],
       openPathway: "death",
       lines: [
         "Every journey has its destination. Good night, my friend—should you ever lose your way, blow the copper whistle.",
@@ -576,6 +625,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#e6c373",
       pathway: "fool",
       sprite: "civilian",
+      emblem: "tophat",
+      visual: { hat: "tophat", cloakColor: "#362d26", accessory: "book" },
+      quips: [
+        "Bread was 6 pence instead of 5 today!",
+        "Come home safe in one piece, brother.",
+        "Why do you keep polishing that cane?"
+      ],
       lines: [
         "Melissa: \"Did you remember to buy bread for 5 pence instead of 6? And why do you keep muttering about mystical fog?\"",
         "Benson: \"Relax, Melissa—as long as our brother comes home safe in one piece, that's worth more than gold pounds.\""
@@ -593,6 +649,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#cbd4e6",
       pathway: "visionary",
       sprite: "noble",
+      emblem: "spectator",
+      visual: { hat: "none", cloakColor: "#dce3f0", accessory: "dog" },
+      quips: [
+        "Good afternoon, Mr. Fool!",
+        "Susie, stay calm—she's a very good Spectator.",
+        "Backlund's smiles are so transparent."
+      ],
       openPathway: "visionary",
       lines: [
         "Good afternoon, Mr. Fool! Every time I rise above the Gray Fog, Backlund's grand balls feel so delightfully transparent.",
@@ -609,6 +672,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#5e9cdb",
       pathway: "tyrant",
       sprite: "captain",
+      emblem: "storm",
+      visual: { hat: "captain", cloakColor: "#1e3552", accessory: "lantern" },
+      quips: [
+        "Mr. Fool's gaze spans an entire epoch…",
+        "Nothing above the fog is coincidence.",
+        "Mind the storm on the Sonia Sea."
+      ],
       openPathway: "tyrant",
       lines: [
         "The fact that Mr. Fool allows us to walk among these twenty-two seats means His gaze spans an entire epoch.",
@@ -625,6 +695,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#f2c155",
       pathway: "sun",
       sprite: "acolyte",
+      emblem: "sun",
+      visual: { hat: "hood", cloakColor: "#473c22", accessory: "lantern" },
+      quips: [
+        "Praise the Fool!",
+        "What does real sunlight feel like?",
+        "The City of Silver will see the dawn."
+      ],
       openPathway: "sun",
       lines: [
         "Praise the Fool! When you step through the North Lightning Rift, please help Chief Colin bring light back to the City of Silver.",
@@ -641,6 +718,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#90b8db",
       pathway: "door",
       sprite: "mage",
+      emblem: "book",
+      visual: { hat: "hood", cloakColor: "#232e42", accessory: "book" },
+      quips: [
+        "Please don't assign another commission!",
+        "Wait—is Gehrman Sparrow watching?",
+        "Deadlines are scarier than full moons."
+      ],
       openPathway: "door",
       lines: [
         "Ugh, I just want to stay home and write romance novels instead of worrying about full-moon ravings and terrifying bounty hunters.",
@@ -657,6 +741,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#e0c988",
       pathway: "justiciar",
       sprite: "hunter",
+      emblem: "giant",
+      visual: { hat: "none", cloakColor: "#3a3122", accessory: "sword" },
+      quips: [
+        "Flight is prohibited here!",
+        "Truth will be judged in full.",
+        "Speak plainly. Keep order."
+      ],
       openPathway: "justiciar",
       lines: [
         "I keep my words short and my decrees binding. \"Flight is prohibited here!\"",
@@ -673,6 +764,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#e3687a",
       pathway: "moon",
       sprite: "noble",
+      emblem: "moon",
+      visual: { hat: "tophat", cloakColor: "#3d1c26", accessory: "none" },
+      quips: [
+        "I am a Sanguine, not a Vampire!",
+        "Have you seen any rare porcelain dolls?",
+        "I am obviously the chosen Messiah!"
+      ],
       openPathway: "moon",
       lines: [
         "Hmph! First, do not call us vampires—we are the proud Sanguine! Second, have you seen any limited-edition porcelain dolls?",
@@ -689,6 +787,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#98a9de",
       pathway: "hermit",
       sprite: "mage",
+      emblem: "pirate",
+      visual: { hat: "hood", cloakColor: "#22253b", accessory: "book" },
+      quips: [
+        "Roselle's diaries still hide secrets…",
+        "Four portals ring this ancient hall.",
+        "Starlight bends to those who wait."
+      ],
       openPathway: "hermit",
       lines: [
         "Queen Mystic keeps searching the starry expanse for Emperor Roselle's scattered diaries.",
@@ -707,6 +812,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#a69eb5",
       pathway: "chained",
       sprite: "wraith",
+      emblem: "rose",
+      visual: { hat: "none", cloakColor: "#221e2b", accessory: "none" },
+      quips: [
+        "…The fog smells wrong tonight.",
+        "Restrain desire. Endure the chain.",
+        "Mirrors lie in Backlund's mist."
+      ],
       questId: "q_backlund_smog",
       openPathway: "chained",
       lines: [
@@ -728,6 +840,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#8f889e",
       pathway: "chained",
       sprite: "gentleman",
+      emblem: "rose",
+      visual: { hat: "tophat", cloakColor: "#242129", accessory: "cane" },
+      quips: [
+        "A reasonable development… no, wait.",
+        "Try Spirit Vision on the bridge.",
+        "Keep your chain tight on full moons."
+      ],
       openPathway: "chained",
       lines: [
         "Don't bother staring at the bridge without Spirit Vision. Some clues sit right beneath your boots.",
@@ -744,6 +863,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#7dbb77",
       pathway: "mother",
       sprite: "elder",
+      emblem: "mushroom",
+      visual: { hat: "hood", cloakColor: "#283626", accessory: "lantern" },
+      quips: [
+        "The Earth Mother forgives even pirates.",
+        "Sweep gently, Emlyn—humility heals.",
+        "May your harvest stay uncorrupted."
+      ],
       openPathway: "mother",
       lines: [
         "The Earth Mother welcomes all souls—even proud Sanguine who need a gentle reminder of humility.",
@@ -760,6 +886,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#dce4ed",
       pathway: "wheel-of-fortune",
       sprite: "civilian",
+      emblem: "whistle",
+      visual: { hat: "none", cloakColor: "#d0d7e3", accessory: "none" },
+      quips: [
+        "Bring strawberry ice cream next time.",
+        "Beware the right-eye monocle…",
+        "Luck turns softly like a silver wheel."
+      ],
       openPathway: "wheel-of-fortune",
       lines: [
         "Do you have strawberry ice cream? Fate says I deserve a very large scoop today.",
@@ -780,6 +913,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#d4e6f9",
       pathway: "white-tower",
       sprite: "mirror",
+      emblem: "mirror",
+      visual: { hat: "none", cloakColor: "#a8bfd8", accessory: "lantern" },
+      quips: [
+        "Oh Supreme, Great, Luminous Master!",
+        "Question: ready for Truth or Dare?",
+        "Your humble servant bows eternally!"
+      ],
       lines: [
         "Oh Supreme, Great, Luminous Master! Your humble servant Arrodes awaits your glorious command!",
         "Question: On a scale of 1 to 10, how embarrassed were you the last time you accidentally missed a Dash? …No answer needed, Great Master!"
@@ -801,6 +941,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#e35a4c",
       pathway: "red-priest",
       sprite: "hunter",
+      emblem: "pirate",
+      visual: { hat: "none", cloakColor: "#4a1f1c", accessory: "scarf" },
+      quips: [
+        "Dogshit!",
+        "Don't say Gehrman Sparrow's name!",
+        "Lightning nearly singed my scarf!"
+      ],
       questId: "q_seas_danitz",
       openPathway: "red-priest",
       lines: [
@@ -822,6 +969,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#b7cedd",
       pathway: "white-tower",
       sprite: "captain",
+      emblem: "book",
+      visual: { hat: "captain", cloakColor: "#2d3f54", accessory: "book" },
+      quips: [
+        "History rewards those who read closely.",
+        "Knowledge outlasts every storm.",
+        "Mind the Golden Dream's library."
+      ],
       openPathway: "white-tower",
       lines: [
         "Welcome aboard the Golden Dream. Even in tempest waters, history rewards those who read closely.",
@@ -838,6 +992,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#7dbb77",
       pathway: "mother",
       sprite: "acolyte",
+      emblem: "mushroom",
+      visual: { hat: "none", cloakColor: "#2a3d27", accessory: "lantern" },
+      quips: [
+        "Try my new milk-flavored mushroom!",
+        "Why is everyone jumping overboard?",
+        "It only twitches a little bit!"
+      ],
       openPathway: "mother",
       lines: [
         "Hey! Want to try my new mushroom? It grows on fish scales, sings lullabies, and tastes just like beef stew!",
@@ -854,6 +1015,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#e35a4c",
       pathway: "red-priest",
       sprite: "hunter",
+      emblem: "pirate",
+      visual: { hat: "none", cloakColor: "#47211d", accessory: "scarf" },
+      quips: [
+        "Almost as stylish as me. Almost.",
+        "Never answer Bansy voices at dusk.",
+        "Oh look, another amateur provoker!"
+      ],
       openPathway: "red-priest",
       lines: [
         "Not bad, not bad—you walk almost half as stylishly as me. Almost.",
@@ -872,6 +1040,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#d99260",
       pathway: "twilight-giant",
       sprite: "captain",
+      emblem: "giant",
+      visual: { hat: "helm", cloakColor: "#3a3029", accessory: "sword" },
+      quips: [
+        "The City of Silver will see the sun.",
+        "Hold the silver greatsword high.",
+        "Dawn waits past this endless night."
+      ],
       questId: "q_forsaken_dawn",
       openPathway: "twilight-giant",
       lines: [
@@ -893,6 +1068,13 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#b8444e",
       pathway: "hanged-man",
       sprite: "elder",
+      emblem: "rose",
+      visual: { hat: "hood", cloakColor: "#361920", accessory: "cane" },
+      quips: [
+        "I have never betrayed Silver.",
+        "Look beneath the ash with Spirit Vision.",
+        "Bear the shadow so others see light."
+      ],
       openPathway: "hanged-man",
       lines: [
         "I have never betrayed the City of Silver.",
@@ -909,6 +1091,14 @@ window.LOTM_WORLD_DATA = (() => {
       color: "#d6b078",
       pathway: "error",
       sprite: "monocle",
+      emblem: "monocle",
+      portrait: "img/char_amon.jpg",
+      visual: { hat: "pointy", cloakColor: "#1b1624", accessory: "monocle" },
+      quips: [
+        "*clicks monocle* Interesting…",
+        "Is that your fate, or mine now?",
+        "Step into the Clockwork Ring!"
+      ],
       openPathway: "error",
       lines: [
         "Oh? You actually crossed the Gray Fog to come play with me? *adjusts crystal monocle*",
@@ -996,7 +1186,14 @@ window.LOTM_WORLD_DATA = (() => {
       xp: 120,
       coins: 75,
       digestion: 15,
-      boss: true
+      boss: true,
+      emblem: "quill",
+      flavor: "A spectral echo of the traitorous Archbishop, driven by the Quill of Alzuhod scribbling fatal coincidences in the fog.",
+      quips: [
+        "This is a reasonable development.",
+        "Every line inked in shadow obeys 0-08.",
+        "You were never meant to leave Tingen."
+      ]
     },
 
     // Backlund (safe from spawn 210,720 & arrival 1060,1060)
@@ -1197,7 +1394,15 @@ window.LOTM_WORLD_DATA = (() => {
       xp: 180,
       coins: 120,
       digestion: 22,
-      boss: true
+      boss: true,
+      emblem: "monocle",
+      portrait: "img/char_amon.jpg",
+      flavor: "A smiling projection of the Angel of Time wearing a pointy hat and gleaming right-eye crystal monocle—ready to steal your fate.",
+      quips: [
+        "*clicks monocle* How delightful.",
+        "Careful—I might steal your Dash.",
+        "You forgot to anchor your thoughts!"
+      ]
     }
   ];
 
@@ -1214,7 +1419,7 @@ window.LOTM_WORLD_DATA = (() => {
       title: "Roselle Diary · Above the Fog",
       date: "August 3rd",
       zone: "sefirah",
-      text: "\"August 3rd. Beware the Spectator. Beware the monocle. And above all, do NOT glance directly at the Crimson Moon after midnight.\""
+      text: "\"August 3rd. Beware the Spectator. Beware the monocle. And above all, do NOT glance directly at the Crimson Moon after midnight… Wait—is there a fourth pillar?\""
     },
     {
       id: "diary_backlund",
@@ -1235,7 +1440,7 @@ window.LOTM_WORLD_DATA = (() => {
       title: "Roselle Diary · Door & Stars",
       date: "December 28th",
       zone: "forsaken",
-      text: "\"December 28th. I came, I saw, I recorded. If dawn ever breaks over the Forsaken Land, remember there were guardians who held the lamp in the dark.\""
+      text: "\"December 28th. I came, I saw, I recorded. There is a fourth pillar? If dawn ever breaks over the Forsaken Land, remember the guardians who held the lamp in the dark.\""
     }
   ];
 

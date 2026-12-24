@@ -1,11 +1,19 @@
 (() => {
   const { QUOTES, SEFIROT_GROUPS, PATHWAYS, VOLUMES, CHARACTERS, LAWS, ARTIFACTS, PENDULUM_ANSWERS } = window.LOTM_DATA;
 
-  const TAB_ORDER = ["world", "pathways", "chronicle", "divination", "sefirot"];
+  const TAB_ORDER = ["world", "episodes", "pathways", "divination", "codex"];
   const AUDIO = () => window.LOTM_AUDIO;
   const FX = () => window.LOTM_FX;
   const GAME = () => window.LOTM_GAME;
   const WORLD = () => window.LOTM_WORLD;
+  const EPISODES = () => window.LOTM_EPISODES;
+  const CHARACTER_PORTRAITS = { Amon: "img/char_amon.jpg" };
+
+  function isEpisodePlayerOpen() {
+    if (document.body.classList.contains("ep-player-open")) return true;
+    const el = document.querySelector(".ep-player.open, .ep-player-overlay.open, .ep-player-overlay.is-open, #ep-player.open, [data-ep-open='true']");
+    return !!el;
+  }
 
   // ---------- PERSISTENT STATE ----------
   const saved = (() => {
@@ -14,6 +22,7 @@
 
   const state = {
     tab: "world",
+    codexPane: "chars",
     groupFilter: "all",
     pathwayQuery: "",
     volFilter: "all",
@@ -28,7 +37,8 @@
     soundOn: false,
     sheetOpen: false,
     currentSheetPid: null,
-    worldMounted: false
+    worldMounted: false,
+    episodesMounted: false
   };
 
   function persist() {
@@ -82,7 +92,7 @@
       } catch {}
       return "tingen";
     }
-    return state.tab;
+    return moodForTab(state.tab);
   }
 
   function syncSoundBtn() {
@@ -200,13 +210,22 @@
     showToast(reachedFull ? `${msg} — Ready to Ascend!` : msg, 2800);
   }
 
-  // ---------- WORLD LIFECYCLE SYNC ----------
+  // ---------- ENGINE LIFECYCLE SYNC (WORLD / EPISODES / FX) ----------
   function syncWorldPlayback() {
     const splashDismissed = splash && splash.classList.contains("dismissed");
-    const shouldRun = splashDismissed && state.tab === "world" && !state.sheetOpen;
+    const runWorld = splashDismissed && state.tab === "world" && !state.sheetOpen;
+    const runEpisodes = splashDismissed && state.tab === "episodes" && !state.sheetOpen;
     try {
-      if (shouldRun) WORLD()?.resume?.();
+      if (runWorld) WORLD()?.resume?.();
       else WORLD()?.pause?.();
+    } catch {}
+    try {
+      if (runEpisodes) EPISODES()?.resume?.();
+      else EPISODES()?.pause?.();
+    } catch {}
+    try {
+      if (state.tab === "world") FX()?.pause?.();
+      else FX()?.resume?.();
     } catch {}
   }
 
@@ -243,7 +262,7 @@
       if (state.tab === "world") {
         showToast("Drag to walk \u00B7 Tap \u26A1 to Cast \u00B7 \uD83D\uDC41 Spirit Vision", 3400);
       } else {
-        showToast("Swipe left/right to browse Pathways, Book 1 & Trials", 3000);
+        showToast("Swipe left/right to browse Episodes, Pathways & Codex", 3000);
       }
     }, 400);
   });
@@ -301,6 +320,12 @@
     });
   }
 
+  function moodForTab(tabId) {
+    if (tabId === "episodes") return "backlund";
+    if (tabId === "codex") return state.codexPane === "sefirot" ? "sefirot" : "chronicle";
+    return tabId;
+  }
+
   let tabAnimTimer = null;
   function switchTab(tabId, focusEl, opts = {}) {
     if (!TAB_ORDER.includes(tabId)) return;
@@ -338,7 +363,7 @@
       const vel = opts.velocity || 1;
       if (tabId !== "world") {
         FX()?.setSwipeMomentum?.(dir !== 0 ? -dir * 26 * vel : 0);
-        FX()?.setMood?.(tabId);
+        FX()?.setMood?.(tabId === "episodes" ? "chronicle" : moodForTab(tabId));
       }
       AUDIO()?.playSwipe?.(vel);
       AUDIO()?.setMood?.(currentAudioMood());
@@ -396,6 +421,11 @@
     ".fate-card.is-top",
     ".rune-canvas-wrap",
     ".duel-arena",
+    ".ep-player",
+    ".ep-player-overlay",
+    ".ep-stage",
+    ".ep-batch-row",
+    "#ep-player",
     "#world-root",
     "#bottom-nav",
     "#top-bar",
@@ -408,7 +438,7 @@
     if (e.isPrimary === false) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (!splash.classList.contains("dismissed")) return;
-    if (state.sheetOpen || state.tab === "world") return;
+    if (state.sheetOpen || state.tab === "world" || isEpisodePlayerOpen()) return;
     if (e.target && e.target.closest && e.target.closest(TAB_SWIPE_IGNORE)) return;
 
     tabSwipe = {
@@ -1043,6 +1073,13 @@
 
   // Android Hardware Back Button hook
   window.handleAndroidBack = () => {
+    try {
+      if (isEpisodePlayerOpen()) {
+        if (typeof EPISODES()?.close === "function") { EPISODES().close(); return true; }
+        const closeBtn = document.querySelector(".ep-close-btn, .ep-player-close, [data-ep-close]");
+        if (closeBtn) { closeBtn.click(); return true; }
+      }
+    } catch {}
     if (state.sheetOpen) { closeSheet(); return true; }
     if (state.tab !== "world") { switchTab("world"); return true; }
     return false;
@@ -1106,20 +1143,30 @@
         </div>
         ${chars.map(c => {
           const blur = state.sealedSpoilers && c.spoiler ? "sealed-blur" : "";
-          return `
-            <article class="gothic-panel char-card">
-              <div class="char-top">
-                <div style="min-width:0;">
-                  <div class="char-name font-display">${esc(c.name)}</div>
-                  <div class="char-aliases font-ui">${esc(c.aliases)}</div>
-                </div>
-                <span class="char-ch-badge font-mono">Ch. ${c.firstChapter}</span>
+          const portrait = CHARACTER_PORTRAITS[c.name] || "";
+          const inner = `
+            <div class="char-top">
+              <div style="min-width:0;">
+                <div class="char-name font-display">${esc(c.name)}</div>
+                <div class="char-aliases font-ui">${esc(c.aliases)}</div>
               </div>
-              <span class="char-path-tag font-ui">${esc(c.pathway)} &middot; ${esc(c.faction)}</span>
-              <div class="char-desc font-ui ${blur}">${esc(c.summary)}</div>
-              <div class="char-prog font-mono ${blur}">${esc(c.progression)}</div>
-            </article>
+              <span class="char-ch-badge font-mono">Ch. ${c.firstChapter}</span>
+            </div>
+            <span class="char-path-tag font-ui">${esc(c.pathway)} &middot; ${esc(c.faction)}</span>
+            <div class="char-desc font-ui ${blur}">${esc(c.summary)}</div>
+            <div class="char-prog font-mono ${blur}">${esc(c.progression)}</div>
           `;
+          if (portrait) {
+            return `
+              <article class="gothic-panel char-card char-featured">
+                <div class="char-with-portrait">
+                  <img src="${portrait}" alt="${esc(c.name)}" class="char-portrait" loading="lazy" />
+                  <div class="char-body-col">${inner}</div>
+                </div>
+              </article>
+            `;
+          }
+          return `<article class="gothic-panel char-card">${inner}</article>`;
         }).join("")}
       `;
     }).join("");
@@ -1385,6 +1432,42 @@
     }
   }
 
+  // ---------- MOUNT ANIMATED CHAPTER EPISODES (CH. 300–320) ----------
+  function mountEpisodes() {
+    const root = document.getElementById("episodes-root");
+    if (!root || !EPISODES()?.mount || state.episodesMounted) return;
+    try {
+      EPISODES().mount(root, {
+        onReward: reward => handleReward(reward, { quietVfx: true }),
+        openPathway: id => openSheet(id),
+        toast: msg => showToast(msg)
+      });
+      state.episodesMounted = true;
+      if (state.tab !== "episodes") EPISODES()?.pause?.();
+    } catch (err) {
+      console.error("Failed to mount LOTM_EPISODES:", err);
+    }
+  }
+
+  // ---------- CODEX SUB-SWITCHER (BOOK 1 CHARACTERS / SEFIROT & LAWS) ----------
+  function switchCodexPane(pane) {
+    state.codexPane = pane === "sefirot" ? "sefirot" : "chars";
+    document.querySelectorAll(".codex-tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.codexPane === state.codexPane);
+    });
+    document.querySelectorAll(".codex-pane").forEach(p => {
+      p.classList.toggle("active", p.id === `codex-pane-${state.codexPane}`);
+    });
+    haptic("light");
+    try {
+      AUDIO()?.playClick?.();
+      if (state.tab === "codex") FX()?.setMood?.(state.codexPane === "sefirot" ? "sefirot" : "chronicle");
+    } catch {}
+  }
+  document.querySelectorAll(".codex-tab-btn").forEach(b => {
+    b.addEventListener("click", () => switchCodexPane(b.dataset.codexPane));
+  });
+
   // ---------- INIT ----------
   syncWorldBodyClass();
   renderBoundBanner();
@@ -1396,7 +1479,9 @@
   renderSefirot();
   mountGameHub();
   mountWorld();
+  mountEpisodes();
   renderPlayerBadge();
   syncSwipeDots();
   syncSoundBtn();
+  syncWorldPlayback();
 })();

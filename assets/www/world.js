@@ -257,6 +257,87 @@
   let splashes = [];
   let fogWisps = [];
   let dustMotes = [];
+  let paperFigurines = [];
+  let activeWhisper = null; // { npcId, x, y, text, life, maxLife }
+  let nextWhisperAt = 2.0;
+  let whisperIdx = 0;
+  let gatheringClaimed = false;
+  let pausedByVisibility = false;
+  let lastHudKey = "";
+  let lastVitalsKey = "";
+  const glowCache = Object.create(null);
+  let glowCacheCount = 0;
+  let punchSprite = null;
+
+  function getGlowSprite(color) {
+    const key = color || "#f5dda2";
+    if (glowCache[key]) return glowCache[key];
+    if (glowCacheCount > 44) return glowCache["#f5dda2"] || Object.values(glowCache)[0];
+    const sz = 96;
+    const c = document.createElement("canvas");
+    c.width = sz;
+    c.height = sz;
+    const g = c.getContext("2d");
+    const rad = g.createRadialGradient(sz * 0.5, sz * 0.5, 2, sz * 0.5, sz * 0.5, sz * 0.5);
+    rad.addColorStop(0, hexToRgba(key, 1));
+    rad.addColorStop(0.42, hexToRgba(key, 0.36));
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, sz, sz);
+    glowCache[key] = c;
+    glowCacheCount++;
+    return c;
+  }
+
+  function getPunchSprite() {
+    if (punchSprite) return punchSprite;
+    const sz = 96;
+    const c = document.createElement("canvas");
+    c.width = sz;
+    c.height = sz;
+    const g = c.getContext("2d");
+    const rad = g.createRadialGradient(sz * 0.5, sz * 0.5, 2, sz * 0.5, sz * 0.5, sz * 0.5);
+    rad.addColorStop(0, "rgba(0,0,0,1)");
+    rad.addColorStop(0.52, "rgba(0,0,0,0.48)");
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, sz, sz);
+    punchSprite = c;
+    return c;
+  }
+
+  function drawGlow(targetCtx, x, y, r, color, alpha) {
+    const sp = getGlowSprite(color);
+    if (!sp || r <= 0 || alpha <= 0.004) return;
+    const prev = targetCtx.globalAlpha;
+    targetCtx.globalAlpha = prev * alpha;
+    targetCtx.drawImage(sp, x - r, y - r, r * 2, r * 2);
+    targetCtx.globalAlpha = prev;
+  }
+
+  function isVisible(wx, wy, pad) {
+    const hw = viewW * 0.5 + (pad || 60);
+    const hh = viewH * 0.5 + (pad || 60);
+    return Math.abs(wx - camX) <= hw && Math.abs(wy - camY) <= hh;
+  }
+
+  const EMBLEM_ICON = {
+    tophat: "🎩",
+    monocle: "🧐",
+    nighthawk: "◈",
+    spectator: "👁",
+    sun: "☀",
+    storm: "⚡",
+    moon: "☽",
+    rose: "✦",
+    pirate: "⚓",
+    mushroom: "❦",
+    giant: "⚔",
+    whistle: "♪",
+    mirror: "◇",
+    book: "📖"
+  };
+
   let nearestInteract = null;
   let activeBoss = null;
   let modalOpen = false;
@@ -904,6 +985,15 @@
     tapTarget = null;
 
     const sp = getCurrentSpell();
+    // Paper Figurine Substitute left behind turning to ember-ash!
+    paperFigurines.push({
+      x: state.x,
+      y: state.y - 6,
+      rot: (Math.random() - 0.5) * 0.5,
+      life: 0.55,
+      maxLife: 0.55
+    });
+    if (paperFigurines.length > 8) paperFigurines.shift();
     spawnBurst(state.x, state.y, sp.color || "#f5dda2", 14, 150);
     audio("playDash");
     haptic(18);
@@ -1035,15 +1125,17 @@
   function closeModal() {
     modalOpen = false;
     if (ui.overlay) ui.overlay.classList.remove("open", "center");
+    if (ui.modalCard) ui.modalCard.classList.remove("lw-parchment");
   }
 
-  function showModal(html, centered) {
+  function showModal(html, centered, extraClass) {
     if (!ui.overlay || !ui.modalCard) return;
     modalOpen = true;
     joyPointerId = null;
     joyVecX = 0;
     joyVecY = 0;
     if (ui.joystick) ui.joystick.classList.remove("active");
+    ui.modalCard.className = `world-overlay-card${extraClass ? " " + extraClass : ""}`;
     ui.modalCard.innerHTML = html;
     ui.modalCard.scrollTop = 0;
     ui.overlay.classList.toggle("center", !!centered);
@@ -1073,13 +1165,19 @@
     const healBtn = state.hp < state.maxHp || state.sanity < state.maxSanity
       ? `<button type="button" class="lw-btn" data-lw-rest>Steady Spirit (+HP/Sanity)</button>`
       : "";
+    const portraitHtml = n.portrait
+      ? `<img class="lw-npc-portrait" src="${escapeHtml(n.portrait)}" alt="${escapeHtml(n.name)}" />`
+      : `<div class="lw-npc-crest" style="--crest-col:${escapeHtml(n.color || "#d9b263")}">${EMBLEM_ICON[n.emblem] || "◈"}</div>`;
 
     showModal(`
       <div class="lw-modal-head">
-        <div>
-          <div class="lw-modal-kicker">Encounter</div>
-          <h3 class="lw-modal-title">${escapeHtml(n.name)}</h3>
-          <div class="lw-modal-role">${escapeHtml(n.role || "Denizen of the Fifth Epoch")}</div>
+        <div class="lw-modal-identity">
+          ${portraitHtml}
+          <div style="min-width:0;">
+            <div class="lw-modal-kicker">Encounter</div>
+            <h3 class="lw-modal-title">${escapeHtml(n.name)}</h3>
+            <div class="lw-modal-role">${escapeHtml(n.role || "Denizen of the Fifth Epoch")}</div>
+          </div>
         </div>
         <button type="button" class="lw-modal-close" data-lw-close aria-label="Close">&times;</button>
       </div>
@@ -1163,16 +1261,19 @@
   }
 
   function openRelicModal(r) {
+    const isDiary = r.kind === "diary";
     const chips = [];
     if (r.coins) chips.push(`+£${r.coins}`);
     if (r.digestion) chips.push(`+${r.digestion}% Digestion`);
     if (r.xp) chips.push(`+${r.xp} XP`);
 
     showModal(`
+      ${isDiary ? `<div class="lw-wax-seal" aria-hidden="true">R</div>` : ""}
       <div class="lw-modal-head">
         <div>
-          <div class="lw-modal-kicker">${r.kind === "diary" ? "Roselle's Diary Page" : (r.hiddenInSpiritVision ? "Spirit Vision Secret" : "Relic Discovered")}</div>
+          <div class="lw-modal-kicker">${isDiary ? "Emperor Roselle · Secret Diary" : (r.hiddenInSpiritVision ? "Spirit Vision Secret" : "Relic Discovered")}</div>
           <h3 class="lw-modal-title">${escapeHtml(r.name)}</h3>
+          ${isDiary ? `<div class="lw-modal-role">Decoded from Intis Chinese Script</div>` : ""}
         </div>
         <button type="button" class="lw-modal-close" data-lw-close aria-label="Close">&times;</button>
       </div>
@@ -1182,7 +1283,7 @@
         ${r.pathwayId ? `<button type="button" class="lw-btn lw-btn-gold" data-open-pathway="${escapeHtml(r.pathwayId)}">Inspect Linked Pathway</button>` : ""}
         <button type="button" class="lw-btn" data-lw-close>Keep &amp; Continue</button>
       </div>
-    `);
+    `, false, isDiary ? "lw-parchment" : "");
 
     const pBtn = ui.modalCard.querySelector("[data-open-pathway]");
     if (pBtn) {
@@ -1196,12 +1297,72 @@
     }
   }
 
+  function openTarotGatheringModal() {
+    const sef = getZoneMap(getData()).sefirah;
+    const g = (sef && sef.tarotGathering) || {
+      title: "Tarot Club Gathering",
+      subtitle: "Monday · Three O'Clock · Above the Gray Fog",
+      reward: { coins: 25, digestion: 10, xp: 40, label: "Tarot Club Gathering" },
+      lines: [
+        { speaker: "Justice · Audrey Hall", color: "#cbd4e6", text: "\"Good afternoon, Mr. Fool!\"" },
+        { speaker: "The Hanged Man · Alger", color: "#5e9cdb", text: "*bows deeply toward the head of the bronze table*" }
+      ]
+    };
+
+    // Crimson starlight sweep across Sefirah Castle!
+    if (ui.gatheringFlash) {
+      ui.gatheringFlash.classList.add("active");
+      setTimeout(() => { if (ui.gatheringFlash) ui.gatheringFlash.classList.remove("active"); }, 520);
+    }
+    audio("playAscend");
+    haptic(35);
+    const chairs = (sef && sef.tarotChairs) || [];
+    for (const ch of chairs.slice(0, 8)) {
+      spawnBurst(ch.x, ch.y, "#ef5c68", 6, 95);
+    }
+
+    let rewardNote = "";
+    if (!gatheringClaimed) {
+      gatheringClaimed = true;
+      const rew = g.reward || { coins: 25, digestion: 10, xp: 40, label: "Tarot Club Gathering" };
+      grantReward(rew);
+      rewardNote = `<div class="lw-reward-strip">
+        <span class="lw-reward-chip">+£${rew.coins || 25}</span>
+        <span class="lw-reward-chip">+${rew.digestion || 10}% Digestion</span>
+        <span class="lw-reward-chip">+${rew.xp || 40} XP</span>
+      </div>`;
+    }
+
+    const rowsHtml = (g.lines || []).map(ln => `
+      <div class="lw-gathering-row" style="--seat-col:${escapeHtml(ln.color || "#e2bc68")}">
+        <div class="lw-gathering-who">${escapeHtml(ln.speaker)}</div>
+        <div class="lw-gathering-line">${escapeHtml(ln.text)}</div>
+      </div>
+    `).join("");
+
+    showModal(`
+      <div class="lw-modal-head">
+        <div>
+          <div class="lw-modal-kicker">${escapeHtml(g.subtitle || "Monday · Three O'Clock")}</div>
+          <h3 class="lw-modal-title">${escapeHtml(g.title || "Tarot Club Gathering")}</h3>
+        </div>
+        <button type="button" class="lw-modal-close" data-lw-close aria-label="Close">&times;</button>
+      </div>
+      ${rewardNote}
+      <div class="lw-gathering-list">${rowsHtml}</div>
+      <div class="lw-modal-actions">
+        <button type="button" class="lw-btn lw-btn-gold" data-lw-close>Dismiss the Crimson Stars</button>
+      </div>
+    `, true);
+  }
+
   function openChairModal(ch) {
     const pm = pathwayMeta(ch.pathwayId);
     const title = ch.seatName || (pm ? `${pm.name} Seat` : ch.pathwayId);
-    const roman = pm ? pm.roman : romanForPathway(ch.pathwayId);
+    const roman = ch.roman || (pm ? pm.roman : romanForPathway(ch.pathwayId));
     const desc = pm ? pm.summary : "One of the twenty-two ancient high-backed chairs surrounding the bronze table above the Gray Fog.";
     const isBound = boundPathwayId === ch.pathwayId;
+    const isFoolHead = ch.pathwayId === "fool" || ch.side === "head";
 
     showModal(`
       <div class="lw-modal-head">
@@ -1214,11 +1375,17 @@
       </div>
       <div class="lw-modal-body">${escapeHtml(desc)}</div>
       <div class="lw-modal-actions">
+        ${isFoolHead ? `<button type="button" class="lw-btn lw-btn-crimson" data-convene-tarot>◈ Convene Tarot Club Gathering${gatheringClaimed ? " (Replay)" : " (+£25)"}</button>` : ""}
         <button type="button" class="lw-btn lw-btn-gold" data-inspect-pw="${escapeHtml(ch.pathwayId)}">Inspect Pathway Grimoire</button>
         <button type="button" class="lw-btn ${isBound ? "" : "lw-btn-crimson"}" data-bind-pw="${escapeHtml(ch.pathwayId)}">${isBound ? "✓ Currently Bound Pathway" : "Bind This Pathway to Soul"}</button>
         <button type="button" class="lw-btn" data-lw-close>Stand Up</button>
       </div>
     `);
+
+    const gatherBtn = ui.modalCard.querySelector("[data-convene-tarot]");
+    if (gatherBtn) {
+      gatherBtn.addEventListener("click", () => openTarotGatheringModal());
+    }
 
     ui.modalCard.querySelector("[data-inspect-pw]").addEventListener("click", () => {
       closeModal();
@@ -1719,6 +1886,41 @@
       if (afterimages[i].life <= 0) afterimages.splice(i, 1);
     }
 
+    for (let i = paperFigurines.length - 1; i >= 0; i--) {
+      const pf = paperFigurines[i];
+      pf.life -= dt;
+      pf.y -= dt * 16;
+      pf.rot += dt * 3.4;
+      if (pf.life <= 0) paperFigurines.splice(i, 1);
+    }
+
+    // Gentle ambient whisper quip above nearest NPC (rate-limited for clarity)
+    if (activeWhisper) {
+      activeWhisper.life -= dt;
+      if (activeWhisper.life <= 0) activeWhisper = null;
+    } else if (!modalOpen) {
+      nextWhisperAt -= dt;
+      if (nextWhisperAt <= 0) {
+        nextWhisperAt = 4.2 + Math.random() * 2.5;
+        const nearby = (getData().NPCS || []).find(
+          n => n && n.zone === state.zone && Array.isArray(n.quips) && n.quips.length && dist(state.x, state.y, n.x, n.y) < 190
+        );
+        if (nearby) {
+          const line = nearby.quips[whisperIdx % nearby.quips.length];
+          whisperIdx++;
+          activeWhisper = {
+            npcId: nearby.id,
+            x: nearby.x,
+            y: nearby.y,
+            text: line,
+            color: nearby.color || "#f5dda2",
+            life: 3.1,
+            maxLife: 3.1
+          };
+        }
+      }
+    }
+
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.y += f.vy * dt;
@@ -2049,6 +2251,24 @@
         ctx.strokeStyle = "rgba(217, 178, 99, 0.36)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        if (isShip) {
+          // Swaying wooden mast & crow's nest silhouette
+          const mx = p.x + p.w * 0.48;
+          const my = p.y + p.h * 0.48;
+          const sway = Math.sin(elapsed * 1.4 + p.y * 0.02) * 3;
+          ctx.strokeStyle = "rgba(217, 178, 99, 0.25)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(mx, my); ctx.lineTo(p.x + 28, p.y + 18);
+          ctx.moveTo(mx, my); ctx.lineTo(p.x + 28, p.y + p.h - 18);
+          ctx.moveTo(mx, my); ctx.lineTo(p.x + p.w - 48, my);
+          ctx.stroke();
+          ctx.fillStyle = "#4d3220";
+          ctx.beginPath(); ctx.arc(mx + sway * 0.3, my, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#d9b263";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
         if (isShip && p.label) {
           ctx.font = "italic 700 12px Georgia, serif";
           ctx.textAlign = "center";
@@ -2090,13 +2310,13 @@
         }
       } else if (p.kind === "fountain" || p.kind === "circle" || p.kind === "plaza") {
         const r = p.r || 48;
+        if (!isVisible(p.x, p.y, r + 40)) { ctx.restore(); continue; }
         const col = p.color || (p.kind === "fountain" ? "#6ca8e0" : "#e6c373");
-        const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, r);
-        grad.addColorStop(0, hexToRgba(col, p.kind === "fountain" ? 0.55 : 0.16));
-        grad.addColorStop(0.85, hexToRgba(col, 0.08));
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        drawGlow(ctx, p.x, p.y, r, col, p.kind === "fountain" ? 0.5 : 0.2);
+        // Crimson moon shimmer reflected in Tingen fountain puddle!
+        if (p.kind === "fountain" && (zone.id === "tingen" || zone.id === "backlund")) {
+          drawGlow(ctx, p.x + 6, p.y - 6, r * 0.55, "#ee5c68", 0.16 + 0.06 * Math.sin(elapsed * 2.2));
+        }
         ctx.strokeStyle = hexToRgba(col, 0.42);
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.88, 0, Math.PI * 2); ctx.stroke();
@@ -2108,7 +2328,6 @@
           ctx.strokeStyle = hexToRgba(col, 0.28);
           ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
           ctx.setLineDash([]);
-          // Clockwork hands for Amon's Monocle Arena!
           if (/clock|monocle/i.test(p.label || "")) {
             ctx.strokeStyle = hexToRgba(col, 0.48);
             ctx.lineWidth = 2.4;
@@ -2129,6 +2348,7 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(p.x - 16, p.y - 5, 32, 10);
       } else if (p.kind === "tree") {
+        if (!isVisible(p.x, p.y, 40)) { ctx.restore(); continue; }
         ctx.fillStyle = "rgba(0,0,0,0.4)";
         ctx.beginPath(); ctx.ellipse(p.x, p.y + 8, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#1a2824";
@@ -2137,13 +2357,9 @@
         ctx.beginPath(); ctx.arc(p.x - 5, p.y - 10, 13, 0, Math.PI * 2); ctx.fill();
       } else if (p.kind === "spire" || p.kind === "beacon") {
         const r = p.r || 36;
+        if (!isVisible(p.x, p.y, r * 2.5)) { ctx.restore(); continue; }
         const pulse = 0.85 + 0.15 * Math.sin(elapsed * 2.5);
-        const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, r * 2.2 * pulse);
-        grad.addColorStop(0, "rgba(232, 240, 255, 0.85)");
-        grad.addColorStop(0.4, "rgba(190, 210, 255, 0.25)");
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.2 * pulse, 0, Math.PI * 2); ctx.fill();
+        drawGlow(ctx, p.x, p.y, r * 2.2 * pulse, "#e8f0ff", 0.72);
       }
       ctx.restore();
     }
@@ -2166,14 +2382,8 @@
 
     ctx.save();
     // Monumental Antique Bronze Carpet Halo beneath table & chairs
-    const rugG = ctx.createRadialGradient(cx, cy, 40, cx, cy, 420);
-    rugG.addColorStop(0, "rgba(217, 178, 99, 0.22)");
-    rugG.addColorStop(0.55, "rgba(116, 82, 168, 0.12)");
-    rugG.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rugG;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 300, 460, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlow(ctx, cx, cy, 380, "#d9b263", 0.24);
+    drawGlow(ctx, cx, cy, 240, "#8c64cc", 0.14);
 
     if (!hasTableBld) {
       const rectW = Math.max(120, Math.min(200, (maxX - minX) * 0.48));
@@ -2183,6 +2393,7 @@
 
     // 22 Glowing Tarot Chairs
     for (const ch of chairs) {
+      if (!isVisible(ch.x, ch.y, 48)) continue;
       const pm = pathwayMeta(ch.pathwayId);
       const col = (pm && pm.accent) || "#e6c373";
       const awakened = state.chairsAwakened.includes(ch.pathwayId);
@@ -2191,11 +2402,7 @@
       const roman = ch.roman || romanForPathway(ch.pathwayId);
 
       // Chair glow halo
-      const hg = ctx.createRadialGradient(ch.x, ch.y, 4, ch.x, ch.y, near ? 36 : (awakened ? 30 : 21));
-      hg.addColorStop(0, hexToRgba(col, awakened ? 0.52 * pulse : (near ? 0.46 : 0.2)));
-      hg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = hg;
-      ctx.beginPath(); ctx.arc(ch.x, ch.y, near ? 36 : 30, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, ch.x, ch.y, near ? 36 : (awakened ? 30 : 21), col, awakened ? 0.52 * pulse : (near ? 0.46 : 0.22));
 
       // High-back carved stone/bronze chair
       ctx.fillStyle = awakened ? "#362742" : "#1c1826";
@@ -2262,19 +2469,15 @@
   function renderPortals(zone) {
     for (const p of (zone.portals || [])) {
       const r = p.r || 36;
+      if (!isVisible(p.x, p.y, r * 1.8)) continue;
       const isSefirah = p.targetZone === "sefirah";
       const c1 = isSefirah ? "#f5dda2" : (p.targetZone === "forsaken" ? "#ef5c68" : "#7ad4ff");
       const c2 = isSefirah ? "#b89bff" : (p.targetZone === "forsaken" ? "#ffae6b" : "#f5dda2");
 
       ctx.save();
       ctx.translate(p.x, p.y);
-      // Outer bloom
-      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.5);
-      g.addColorStop(0, hexToRgba(c1, 0.45));
-      g.addColorStop(0.55, hexToRgba(c2, 0.16));
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2); ctx.fill();
+      // Outer bloom (cached sprite!)
+      drawGlow(ctx, 0, 0, r * 1.55, c1, 0.56);
 
       // Rotating arcane rings
       ctx.save();
@@ -2315,6 +2518,7 @@
       if (!r || r.zone !== state.zone) continue;
       if (state.collectedRelics.includes(r.id)) continue;
       if (r.hiddenInSpiritVision && spiritMix < 0.12) continue;
+      if (!isVisible(r.x, r.y, 44)) continue;
 
       const alpha = r.hiddenInSpiritVision ? clamp(spiritMix * 1.3, 0, 1) : 1;
       const bob = Math.sin(elapsed * 3.4 + r.x * 0.04) * 4;
@@ -2322,11 +2526,7 @@
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      const g = ctx.createRadialGradient(r.x, r.y + bob, 2, r.x, r.y + bob, 24);
-      g.addColorStop(0, hexToRgba(col, 0.65));
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(r.x, r.y + bob, 24, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, r.x, r.y + bob, 26, col, 0.68);
 
       if (r.kind === "diary") {
         // Floating glowing parchment page
@@ -2421,20 +2621,69 @@
     const drawList = [];
 
     for (const b of (zone.buildings || [])) {
+      if (!isVisible(b.x + b.w * 0.5, b.y + b.h * 0.5, Math.max(b.w, b.h) * 0.65 + 40)) continue;
       drawList.push({ sortY: b.y + b.h, draw: () => drawBuilding(b, zone) });
     }
     for (const n of (getData().NPCS || [])) {
       if (!n || n.zone !== state.zone) continue;
+      if (!isVisible(n.x, n.y, 70)) continue;
       drawList.push({ sortY: n.y + 8, draw: () => drawNpc(n) });
     }
     for (const e of runtimeEnemies) {
       if (e.dead) continue;
+      if (!isVisible(e.x, e.y, 80)) continue;
       drawList.push({ sortY: e.y + 8, draw: () => drawEnemy(e) });
     }
     drawList.push({ sortY: state.y + 8, draw: drawPlayer });
 
     drawList.sort((a, b) => a.sortY - b.sortY);
     for (const item of drawList) item.draw();
+
+    // Burning Paper Figurine Substitutes left by Dash!
+    for (const pf of paperFigurines) {
+      const a = clamp(pf.life / pf.maxLife, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(pf.x, pf.y);
+      ctx.rotate(pf.rot);
+      drawGlow(ctx, 0, 0, 16, "#ffaa44", a * 0.65);
+      ctx.fillStyle = "#f4e6c2";
+      ctx.strokeStyle = "#d96b27";
+      ctx.lineWidth = 1.2;
+      // Tiny origami human paper doll
+      ctx.beginPath();
+      ctx.arc(0, -8, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -5); ctx.lineTo(7, -1); ctx.lineTo(4, 2);
+      ctx.lineTo(5, 9); ctx.lineTo(0, 5); ctx.lineTo(-5, 9);
+      ctx.lineTo(-4, 2); ctx.lineTo(-7, -1); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating Victorian Whisper Quip bubble above nearby NPC
+    if (activeWhisper && !modalOpen) {
+      const a = Math.min(1, activeWhisper.life / 0.55) * Math.min(1, (activeWhisper.maxLife - activeWhisper.life) / 0.35);
+      const wx = activeWhisper.x;
+      const wy = activeWhisper.y - 48 - (1 - activeWhisper.life / activeWhisper.maxLife) * 8;
+      ctx.save();
+      ctx.globalAlpha = clamp(a, 0, 0.94);
+      ctx.font = "italic 600 10.5px Georgia, serif";
+      const txt = activeWhisper.text.length > 42 ? activeWhisper.text.slice(0, 41) + "…" : activeWhisper.text;
+      const tw = ctx.measureText(txt).width + 16;
+      ctx.fillStyle = "rgba(10, 7, 18, 0.86)";
+      ctx.strokeStyle = hexToRgba(activeWhisper.color, 0.55);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(wx - tw * 0.5, wy - 12, tw, 22, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#f4e8cc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(txt, wx, wy - 1);
+      ctx.restore();
+    }
   }
 
   function drawBuilding(b, zone) {
@@ -2464,12 +2713,7 @@
       const isLight = b.kind === "lighthouse";
       const pulse = 0.85 + 0.15 * Math.sin(elapsed * 2.8);
       ctx.save();
-      const bg = ctx.createRadialGradient(cx, cy - 16, 4, cx, cy - 16, Math.max(w, h) * 1.9 * pulse);
-      bg.addColorStop(0, isLight ? "rgba(255, 232, 162, 0.82)" : "rgba(220, 236, 255, 0.85)");
-      bg.addColorStop(0.45, isLight ? "rgba(255, 198, 96, 0.24)" : "rgba(176, 204, 255, 0.28)");
-      bg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = bg;
-      ctx.beginPath(); ctx.arc(cx, cy - 16, Math.max(w, h) * 1.9 * pulse, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, cx, cy - 16, Math.max(w, h) * 1.9 * pulse, isLight ? "#ffe8a2" : "#dcecff", 0.72);
       // Rotating lighthouse beam!
       if (isLight) {
         ctx.save();
@@ -2576,6 +2820,22 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(x, y, w, h);
 
+    // Gothic stained-glass rose window on Cathedrals & Churches!
+    if (b.kind === "cathedral" || /cathedral|church/i.test(b.label || "")) {
+      const rcx = x + w * 0.5;
+      const rcy = y + h - wallH - 12;
+      drawGlow(ctx, rcx, rcy, 22, "#f0a068", 0.42);
+      ctx.fillStyle = "rgba(196, 54, 78, 0.85)";
+      ctx.beginPath(); ctx.arc(rcx, rcy, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#f5dda2";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rcx - 9, rcy); ctx.lineTo(rcx + 9, rcy);
+      ctx.moveTo(rcx, rcy - 9); ctx.lineTo(rcx, rcy + 9);
+      ctx.stroke();
+    }
+
     // Subtle engraved building sign
     if (b.label) {
       ctx.font = "600 10px Georgia, serif";
@@ -2594,15 +2854,55 @@
     const bob = Math.sin(elapsed * 2.4 + n.x * 0.05) * 1.6;
     const near = dist(state.x, state.y, n.x, n.y) < 155;
     const col = n.color || "#d9b263";
+    const vis = n.visual || {};
+    const cloakCol = vis.cloakColor || "#181522";
+    const hat = vis.hat || "none";
+    const acc = vis.accessory || "none";
     const hasQuest = getQuests().some(q => q.npcId === n.id && !ensureQuestState(q.id).done);
 
     ctx.save();
+    // Companion Golden Retriever Susie trotting beside Audrey!
+    if (acc === "dog") {
+      const sx = n.x + 22 + Math.sin(elapsed * 1.6) * 3;
+      const sy = n.y + 4 + Math.cos(elapsed * 2.2) * 1.5;
+      const wag = Math.sin(elapsed * 10) * 3;
+      ctx.fillStyle = "rgba(0,0,0,0.36)";
+      ctx.beginPath(); ctx.ellipse(sx, sy + 7, 9, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+      // Tail
+      ctx.strokeStyle = "#e0b05e"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(sx + 6, sy + 1); ctx.lineTo(sx + 10 + wag * 0.6, sy - 4); ctx.stroke();
+      // Body & head
+      ctx.fillStyle = "#dfa94f";
+      ctx.beginPath(); ctx.ellipse(sx, sy + 2, 7.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx - 5.5, sy - 2, 4.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#b88232";
+      ctx.beginPath(); ctx.ellipse(sx - 8, sy - 1, 2, 3.5, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1c1208";
+      ctx.fillRect(sx - 8, sy - 3, 1.5, 1.5);
+    }
+
+    // Twin silver greatswords crossed behind Chief Colin!
+    if (acc === "sword") {
+      ctx.strokeStyle = "#dce6f5";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(n.x - 14, n.y - 26 + bob); ctx.lineTo(n.x + 12, n.y + 6 + bob);
+      ctx.moveTo(n.x + 14, n.y - 26 + bob); ctx.lineTo(n.x - 12, n.y + 6 + bob);
+      ctx.stroke();
+      ctx.strokeStyle = "#d9b263";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(n.x - 10, n.y - 19 + bob); ctx.lineTo(n.x - 4, n.y - 22 + bob);
+      ctx.moveTo(n.x + 10, n.y - 19 + bob); ctx.lineTo(n.x + 4, n.y - 22 + bob);
+      ctx.stroke();
+    }
+
     // Contact shadow
     ctx.fillStyle = "rgba(0,0,0,0.48)";
     ctx.beginPath(); ctx.ellipse(n.x, n.y + 11, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
     // Cloak silhouette
-    ctx.fillStyle = "#181522";
+    ctx.fillStyle = cloakCol;
     ctx.strokeStyle = col;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -2614,20 +2914,105 @@
     ctx.fill();
     ctx.stroke();
 
-    // Scarf / emblem accent
-    ctx.fillStyle = col;
-    ctx.fillRect(n.x - 5, n.y - 10 + bob, 10, 4);
+    // Fluttering blazing red scarf (Danitz/Anderson) or collar accent
+    if (acc === "scarf") {
+      const flutter = Math.sin(elapsed * 5.2 + n.x) * 4;
+      ctx.strokeStyle = "#e84a3c";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(n.x + 2, n.y - 10 + bob);
+      ctx.quadraticCurveTo(n.x + 11, n.y - 8 + flutter, n.x + 18, n.y - 4 + flutter * 1.2);
+      ctx.stroke();
+      ctx.fillStyle = "#e84a3c";
+      ctx.fillRect(n.x - 6, n.y - 11 + bob, 12, 4);
+    } else {
+      ctx.fillStyle = col;
+      ctx.fillRect(n.x - 5, n.y - 10 + bob, 10, 4);
+    }
 
-    // Head + hat/hood
+    // Nighthawk crimson-silver brooch on Dunn / Nighthawks
+    if (n.emblem === "nighthawk") {
+      ctx.fillStyle = "#ef5c68";
+      ctx.beginPath(); ctx.arc(n.x + 4, n.y - 5 + bob, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Head
     ctx.fillStyle = "#eadbc4";
     ctx.beginPath(); ctx.arc(n.x, n.y - 17 + bob, 6.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#120f1a";
-    ctx.beginPath(); ctx.arc(n.x, n.y - 20 + bob, 6.5, Math.PI, 0); ctx.fill();
+
+    // Bespoke Hat Silhouettes
+    if (hat === "tophat") {
+      ctx.fillStyle = "#110e16";
+      ctx.beginPath(); ctx.ellipse(n.x, n.y - 21 + bob, 9.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(n.x - 5.5, n.y - 31 + bob, 11, 10);
+      ctx.fillStyle = col;
+      ctx.fillRect(n.x - 5.5, n.y - 23 + bob, 11, 1.8);
+    } else if (hat === "pointy") {
+      // Amon's iconic black soft pointed wizard hat!
+      ctx.fillStyle = "#0e0b14";
+      ctx.beginPath(); ctx.ellipse(n.x, n.y - 21 + bob, 11.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(n.x - 7, n.y - 21 + bob);
+      ctx.lineTo(n.x + 2, n.y - 36 + bob);
+      ctx.lineTo(n.x + 7, n.y - 21 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(245, 221, 162, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else if (hat === "captain") {
+      // Bicorne pirate/admiral hat
+      ctx.fillStyle = "#141826";
+      ctx.beginPath();
+      ctx.moveTo(n.x - 12, n.y - 20 + bob);
+      ctx.quadraticCurveTo(n.x, n.y - 31 + bob, n.x + 12, n.y - 20 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#e6c373"; ctx.lineWidth = 1.2; ctx.stroke();
+    } else if (hat === "helm") {
+      // City of Silver Knight helm
+      ctx.fillStyle = "#9aa6ba";
+      ctx.beginPath(); ctx.arc(n.x, n.y - 19 + bob, 7.2, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = "#e8f0ff"; ctx.lineWidth = 1.2; ctx.stroke();
+    } else {
+      ctx.fillStyle = "#120f1a";
+      ctx.beginPath(); ctx.arc(n.x, n.y - 20 + bob, 6.5, Math.PI, 0); ctx.fill();
+    }
 
     // Glowing occult eyes
     ctx.fillStyle = col;
     ctx.fillRect(n.x - 3, n.y - 17 + bob, 1.8, 1.8);
     ctx.fillRect(n.x + 1.5, n.y - 17 + bob, 1.8, 1.8);
+
+    // Amon's gleaming right-eye crystal monocle + glint cross!
+    if (acc === "monocle") {
+      const mx = n.x + 2.4, my = n.y - 16.2 + bob;
+      ctx.strokeStyle = "#ffe89e";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(mx, my, 3.6, 0, Math.PI * 2); ctx.stroke();
+      const glint = 0.55 + 0.45 * Math.sin(elapsed * 4.5);
+      drawGlow(ctx, mx + 1.5, my - 1.5, 9, "#fff6c8", glint * 0.85);
+    }
+
+    // Copper whistle on Azik
+    if (acc === "whistle") {
+      drawGlow(ctx, n.x, n.y - 5 + bob, 9, "#e6a868", 0.55);
+      ctx.fillStyle = "#d9924c";
+      ctx.fillRect(n.x - 1.8, n.y - 7 + bob, 3.6, 4.5);
+    }
+
+    // Handheld lantern / cane / book
+    if (acc === "lantern") {
+      drawGlow(ctx, n.x + 11, n.y - 3 + bob, 13, "#ffe49e", 0.72);
+      ctx.fillStyle = "#ffe8a4";
+      ctx.fillRect(n.x + 9, n.y - 6 + bob, 4.5, 6);
+    } else if (acc === "cane") {
+      ctx.strokeStyle = "#d9b263"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(n.x + 10, n.y - 8 + bob); ctx.lineTo(n.x + 12, n.y + 10); ctx.stroke();
+    } else if (acc === "book") {
+      ctx.fillStyle = "#e6cfa0";
+      ctx.fillRect(n.x - 12, n.y - 6 + bob, 6, 8);
+    }
 
     // Quest beacon
     if (hasQuest) {
@@ -2637,8 +3022,8 @@
       ctx.fillStyle = "#ffe07d";
       ctx.strokeStyle = "#180f06";
       ctx.lineWidth = 3;
-      ctx.strokeText("!", n.x, n.y - 34 + qBob);
-      ctx.fillText("!", n.x, n.y - 34 + qBob);
+      ctx.strokeText("!", n.x, n.y - 38 + qBob);
+      ctx.fillText("!", n.x, n.y - 38 + qBob);
     }
 
     // Nameplate on approach
@@ -2647,9 +3032,9 @@
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(6, 4, 12, 0.9)";
-      ctx.strokeText(n.name, n.x, n.y - 32);
+      ctx.strokeText(n.name, n.x, n.y - 36);
       ctx.fillStyle = "#f5dda2";
-      ctx.fillText(n.name, n.x, n.y - 32);
+      ctx.fillText(n.name, n.x, n.y - 36);
     }
     ctx.restore();
   }
@@ -2687,15 +3072,12 @@
     ctx.fillStyle = "rgba(0,0,0,0.52)";
     ctx.beginPath(); ctx.ellipse(e.x, e.y + 12, r * 0.9, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Spectral Body
+    // Spectral Body (cached glow sprite!)
     const bodyCol = isHit ? "#ffffff" : e.color;
-    const eg = ctx.createRadialGradient(e.x, e.y - 4 + bob, 3, e.x, e.y - 4 + bob, r * 1.4);
-    eg.addColorStop(0, isHit ? "#ffffff" : hexToRgba(e.color, 0.9));
-    eg.addColorStop(0.55, isHit ? "#ffffff" : "rgba(24, 12, 22, 0.92)");
-    eg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = eg;
+    drawGlow(ctx, e.x, e.y - 6 + bob, r * 1.65, bodyCol, isHit ? 0.95 : 0.85);
+    ctx.fillStyle = isHit ? "#ffffff" : "rgba(22, 12, 22, 0.92)";
     ctx.beginPath();
-    ctx.arc(e.x, e.y - 6 + bob, r * 1.15, 0, Math.PI * 2);
+    ctx.arc(e.x, e.y - 6 + bob, r * 0.78, 0, Math.PI * 2);
     ctx.fill();
 
     // Glowing eyes
@@ -2813,11 +3195,7 @@
     // Glowing Brass Lantern bobbing at player's side!
     const lx = state.x + (dirX >= -0.1 ? 14 : -14);
     const ly = state.y - 4 - bob + Math.sin(elapsed * 5) * 1.4;
-    const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 16);
-    lg.addColorStop(0, "rgba(255, 232, 166, 0.92)");
-    lg.addColorStop(1, "rgba(255, 190, 84, 0)");
-    ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(lx, ly, 16, 0, Math.PI * 2); ctx.fill();
+    drawGlow(ctx, lx, ly, 18, "#ffd884", 0.85);
 
     ctx.fillStyle = "#ffe8a4";
     ctx.strokeStyle = "#8a6220";
@@ -2840,12 +3218,7 @@
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.ang);
-      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, p.r * 2.8);
-      g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.35, p.color);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, p.r * 2.8, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, 0, 0, p.r * 3.0, p.color, 0.85);
 
       ctx.fillStyle = "#fffaf0";
       ctx.strokeStyle = p.color;
@@ -2890,17 +3263,16 @@
     }
 
     for (const s of enemyShots) {
+      if (!isVisible(s.x, s.y, s.r * 3)) continue;
       ctx.save();
-      const g = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 2.2);
-      g.addColorStop(0, "#ffd4d8");
-      g.addColorStop(0.5, s.color);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.2, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, s.x, s.y, s.r * 2.4, s.color, 0.85);
+      ctx.fillStyle = "#ffd4d8";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.72, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     for (const p of particles) {
+      if (!isVisible(p.x, p.y, 16)) continue;
       ctx.save();
       ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
       ctx.fillStyle = p.color;
@@ -2910,23 +3282,24 @@
   }
 
   function renderWorldAtmosphere(zone) {
-    // Rolling Gray Fog Wisps
+    // Rolling Gray Fog Wisps (cached sprite + elliptical scale!)
+    const fogHex = zone.id === "backlund" ? "#be989e" : (zone.id === "sefirah" ? "#d6d2ee" : "#b4bacc");
+    const fogSp = getGlowSprite(fogHex);
     ctx.save();
     for (const fw of fogWisps) {
-      const g = ctx.createRadialGradient(fw.x, fw.y, 10, fw.x, fw.y, fw.rx);
-      const col = zone.id === "backlund" ? "190,152,158" : (zone.id === "sefirah" ? "214,210,238" : "180,186,204");
-      g.addColorStop(0, `rgba(${col},${fw.alpha})`);
-      g.addColorStop(1, `rgba(${col},0)`);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.ellipse(fw.x, fw.y, fw.rx, fw.ry, 0, 0, Math.PI * 2); ctx.fill();
+      if (!isVisible(fw.x, fw.y, fw.rx + 20)) continue;
+      ctx.globalAlpha = fw.alpha * 1.15;
+      ctx.drawImage(fogSp, fw.x - fw.rx, fw.y - fw.ry, fw.rx * 2, fw.ry * 2);
     }
+    ctx.globalAlpha = 1;
     // Starlight / Ash embers
+    const baseMoteCol = zone.id === "sefirah" ? "#f5e0a8" : "#d8d6e2";
     for (const m of dustMotes) {
+      if (!isVisible(m.x, m.y, 16)) continue;
       const a = 0.35 + 0.35 * Math.sin(elapsed * 2.5 + m.phase);
-      ctx.fillStyle = m.ember
-        ? `rgba(255, 134, 72, ${a})`
-        : (zone.id === "sefirah" ? `rgba(245, 224, 168, ${a})` : `rgba(216, 214, 226, ${a * 0.65})`);
-      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = m.ember ? a : (zone.id === "sefirah" ? a : a * 0.65);
+      ctx.fillStyle = m.ember ? "#ff8648" : baseMoteCol;
+      ctx.fillRect(m.x - m.r, m.y - m.r, m.r * 2, m.r * 2);
     }
     ctx.restore();
   }
@@ -2938,7 +3311,7 @@
     const sx = lw / viewW;
     const sy = lh / viewH;
 
-    // Half-res ambient darkness layer
+    // 0.35x resolution ambient darkness layer — ultra-fast & soft!
     lightCtx.save();
     lightCtx.globalCompositeOperation = "source-over";
     lightCtx.clearRect(0, 0, lw, lh);
@@ -2952,18 +3325,16 @@
     lightCtx.fillStyle = state.spiritVision ? "rgba(18, 10, 42, 0.36)" : baseAmb;
     lightCtx.fillRect(0, 0, lw, lh);
 
-    // Punch warm holes for lights
+    // Punch warm holes for lights using cached punchSprite (zero gradients!)
     lightCtx.globalCompositeOperation = "destination-out";
+    const ps = getPunchSprite();
     const punch = (wx, wy, r, strength) => {
       const px = (wx + ox) * sx;
       const py = (wy + oy) * sy;
       const pr = r * sx;
       if (px + pr < 0 || py + pr < 0 || px - pr > lw || py - pr > lh) return;
-      const g = lightCtx.createRadialGradient(px, py, 2, px, py, pr);
-      g.addColorStop(0, `rgba(0,0,0,${strength})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      lightCtx.fillStyle = g;
-      lightCtx.beginPath(); lightCtx.arc(px, py, pr, 0, Math.PI * 2); lightCtx.fill();
+      lightCtx.globalAlpha = strength;
+      lightCtx.drawImage(ps, px - pr, py - pr, pr * 2, pr * 2);
     };
 
     const flick = 0.94 + 0.06 * Math.sin(elapsed * 9);
@@ -2986,12 +3357,13 @@
       punch(p.x, p.y, 70, 0.65);
     }
 
+    lightCtx.globalAlpha = 1;
     lightCtx.restore();
 
     // Composite darkness onto main canvas
     ctx.drawImage(lightCanvas, 0, 0, viewW, viewH);
 
-    // Additive warm colored glow pools for gaslamps
+    // Additive warm colored glow pools for gaslamps (cached sprites!)
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (const l of (zone.lamps || [])) {
@@ -3000,15 +3372,11 @@
       const r = l.r || 140;
       if (px + r < 0 || py + r < 0 || px - r > viewW || py - r > viewH) continue;
       const col = l.color || "#ffbe68";
-      const g = ctx.createRadialGradient(px, py, 2, px, py, r * 0.72);
-      g.addColorStop(0, hexToRgba(col, 0.24));
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(px, py, r * 0.72, 0, Math.PI * 2); ctx.fill();
+      drawGlow(ctx, px, py, r * 0.72, col, 0.28);
 
       // Lamp bulb core
-      ctx.fillStyle = hexToRgba(col, 0.92);
-      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.fillRect(px - 2.4, py - 2.4, 4.8, 4.8);
     }
     ctx.restore();
   }
@@ -3019,15 +3387,15 @@
       ctx.save();
       ctx.lineWidth = w === "storm" ? 1.4 : 1.0;
       const dx = w === "storm" ? -6 : -3;
+      ctx.strokeStyle = w === "storm" ? "rgba(198, 218, 250, 0.28)" : "rgba(198, 218, 250, 0.22)";
+      ctx.beginPath();
       for (const r of rainDrops) {
-        ctx.strokeStyle = `rgba(198, 218, 250, ${r.alpha})`;
-        ctx.beginPath();
         ctx.moveTo(r.x, r.y);
         ctx.lineTo(r.x + dx, r.y + r.len);
-        ctx.stroke();
       }
+      ctx.stroke();
       for (const sp of splashes) {
-        ctx.strokeStyle = `rgba(210, 228, 255, ${sp.life * 1.4})`;
+        ctx.globalAlpha = clamp(sp.life * 2.2, 0, 0.55);
         ctx.beginPath();
         ctx.ellipse(sp.x, sp.y, sp.r, sp.r * 0.4, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -3037,15 +3405,18 @@
 
     if (lightningBolt) {
       ctx.save();
-      ctx.strokeStyle = lightningBolt.color;
-      ctx.lineWidth = 3;
-      ctx.shadowColor = lightningBolt.color;
-      ctx.shadowBlur = 16;
       ctx.beginPath();
       lightningBolt.pts.forEach((pt, idx) => {
         if (idx === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       });
+      // Outer translucent bloom pass (double-stroke lightning)
+      ctx.strokeStyle = hexToRgba(lightningBolt.color, 0.42);
+      ctx.lineWidth = 9;
+      ctx.stroke();
+      // Crisp bright inner fork
+      ctx.strokeStyle = lightningBolt.color;
+      ctx.lineWidth = 2.6;
       ctx.stroke();
       ctx.restore();
     }
@@ -3134,11 +3505,18 @@
     miniCtx.restore();
   }
 
-  // ---- HUD DOM Sync ----
+  // ---- HUD DOM Sync (dirty-checked to avoid layout thrashing) ----
   function updateHudVitals() {
     if (!ui.hpFill) return;
-    ui.hpFill.style.width = `${Math.round((state.hp / state.maxHp) * 100)}%`;
-    ui.sanFill.style.width = `${Math.round((state.sanity / state.maxSanity) * 100)}%`;
+    const hpPct = Math.round((state.hp / state.maxHp) * 100);
+    const sanPct = Math.round((state.sanity / state.maxSanity) * 100);
+    const bossKey = activeBoss && !activeBoss.dead ? `${activeBoss.id}:${Math.round(activeBoss.hp)}` : "";
+    const vKey = `${hpPct}|${sanPct}|${bossKey}`;
+    if (vKey === lastVitalsKey) return;
+    lastVitalsKey = vKey;
+
+    ui.hpFill.style.width = `${hpPct}%`;
+    ui.sanFill.style.width = `${sanPct}%`;
     if (activeBoss && !activeBoss.dead) {
       ui.bossBar.classList.add("visible");
       ui.bossName.textContent = activeBoss.name;
@@ -3154,17 +3532,20 @@
     const zone = getCurrentZone();
     const pm = pathwayMeta(boundPathwayId);
     const sp = getCurrentSpell();
-    ui.zoneName.textContent = zone.name || state.zone;
-    ui.seqBadge.textContent = `${pm ? pm.name : boundPathwayId} · S${boundSeq}`;
-    ui.coins.textContent = `£${state.coins}`;
-    if (ui.btnSpellLbl) ui.btnSpellLbl.textContent = (sp.name || "Cast").split(" ")[0];
-    if (ui.btnDashLbl) ui.btnDashLbl.textContent = (sp.dashName || "Dash").split(" ")[0];
-    if (ui.btnVision) ui.btnVision.classList.toggle("active", state.spiritVision);
-    if (rootEl) rootEl.classList.toggle("lw-spirit-on", state.spiritVision);
-
     const qs = getActiveQuestSummary();
-    ui.questIcon.textContent = qs.icon;
-    ui.questText.textContent = qs.text;
+    const hKey = `${state.zone}|${boundPathwayId}|${boundSeq}|${state.coins}|${state.spiritVision}|${qs.text}`;
+    if (hKey !== lastHudKey) {
+      lastHudKey = hKey;
+      ui.zoneName.textContent = zone.name || state.zone;
+      ui.seqBadge.textContent = `${pm ? pm.name : boundPathwayId} · S${boundSeq}`;
+      ui.coins.textContent = `£${state.coins}`;
+      if (ui.btnSpellLbl) ui.btnSpellLbl.textContent = (sp.name || "Cast").split(" ")[0];
+      if (ui.btnDashLbl) ui.btnDashLbl.textContent = (sp.dashName || "Dash").split(" ")[0];
+      if (ui.btnVision) ui.btnVision.classList.toggle("active", state.spiritVision);
+      if (rootEl) rootEl.classList.toggle("lw-spirit-on", state.spiritVision);
+      ui.questIcon.textContent = qs.icon;
+      ui.questText.textContent = qs.text;
+    }
     updateHudVitals();
   }
 
@@ -3174,25 +3555,30 @@
     const rect = rootEl.getBoundingClientRect();
     viewW = Math.max(280, Math.round(rect.width || window.innerWidth));
     viewH = Math.max(300, Math.round(rect.height || window.innerHeight));
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
 
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
     canvas.style.width = `${viewW}px`;
     canvas.style.height = `${viewH}px`;
 
-    // Half-res lighting buffer for silky 60fps on Pixel!
+    // 0.35x resolution lighting buffer — silky 60fps on Pixel & ultra-soft gaslight falloff!
     if (!lightCanvas) {
       lightCanvas = document.createElement("canvas");
       lightCtx = lightCanvas.getContext("2d");
     }
-    lightCanvas.width = Math.max(140, Math.round(viewW * 0.5));
-    lightCanvas.height = Math.max(150, Math.round(viewH * 0.5));
+    lightCanvas.width = Math.max(110, Math.round(viewW * 0.35));
+    lightCanvas.height = Math.max(120, Math.round(viewH * 0.35));
   }
 
   // ---- Animation Loop ----
   function tick(ts) {
     if (!running) return;
+    if (typeof document !== "undefined" && document.hidden) {
+      stopLoop();
+      pausedByVisibility = true;
+      return;
+    }
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
@@ -3203,7 +3589,12 @@
 
   function startLoop() {
     if (running) return;
+    if (typeof document !== "undefined" && document.hidden) {
+      pausedByVisibility = true;
+      return;
+    }
     running = true;
+    pausedByVisibility = false;
     lastTs = 0;
     rafId = requestAnimationFrame(tick);
   }
@@ -3317,8 +3708,9 @@
           </button>
         </div>
 
-        <!-- Portal Flash -->
+        <!-- Portal & Tarot Gathering Flashes -->
         <div class="lw-portal-flash" data-lw="portal-flash"></div>
+        <div class="lw-gathering-flash" data-lw="gathering-flash"></div>
 
         <!-- Scrollable Slide-Up Dialogue / Map Modal -->
         <div class="lw-overlay-backdrop" data-lw="overlay">
@@ -3365,9 +3757,12 @@
       cdDash: q("cd-dash"),
       cdSpell: q("cd-spell"),
       portalFlash: q("portal-flash"),
+      gatheringFlash: q("gathering-flash"),
       overlay: q("overlay"),
       modalCard: q("modal-card")
     };
+    lastHudKey = "";
+    lastVitalsKey = "";
 
     // Event listeners
     canvas.addEventListener("pointerdown", onArenaPointerDown);
@@ -3393,6 +3788,19 @@
       window.addEventListener("resize", handleResize);
       window.addEventListener("keydown", handleKeyDown);
       window.addEventListener("keyup", handleKeyUp);
+      if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (running) {
+              stopLoop();
+              pausedByVisibility = true;
+            }
+          } else if (pausedByVisibility) {
+            pausedByVisibility = false;
+            startLoop();
+          }
+        });
+      }
       mounted = true;
     }
 

@@ -100,11 +100,10 @@
   gap: 4px;
   padding: 6px 10px 7px;
   border-radius: 12px;
-  background: rgba(10, 8, 16, 0.72);
-  border: 1px solid rgba(217, 178, 99, 0.34);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(245, 221, 162, 0.14);
+  background: linear-gradient(180deg, rgba(16, 12, 26, 0.9) 0%, rgba(9, 7, 15, 0.94) 100%);
+  border: 1px solid rgba(217, 178, 99, 0.42);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(245, 221, 162, 0.16);
+  contain: layout style;
   pointer-events: auto;
 }
 
@@ -223,14 +222,12 @@
   max-width: 100%;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(12, 9, 20, 0.74);
-  border: 1px solid rgba(217, 178, 99, 0.3);
+  background: rgba(14, 10, 24, 0.88);
+  border: 1px solid rgba(217, 178, 99, 0.36);
   color: #e9d9b4;
   font-size: 10.5px;
   line-height: 1.15;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.44);
   pointer-events: auto;
   cursor: pointer;
   touch-action: manipulation;
@@ -425,6 +422,7 @@
   background: radial-gradient(circle at 35% 30%, rgba(245, 221, 162, 0.72), rgba(140, 102, 42, 0.62));
   box-shadow: 0 0 16px rgba(245, 221, 162, 0.52);
   will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Subtle bottom-left resting guide */
@@ -467,31 +465,32 @@
 .lw-interact-pill {
   position: absolute;
   left: 50%;
-  bottom: 108px;
-  transform: translateX(-50%) translateY(18px) scale(0.92);
+  bottom: 112px;
+  transform: translateX(-50%) translateY(14px) scale(0.92);
   z-index: 15;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100% - 170px);
-  padding: 10px 16px;
+  max-width: calc(100% - 36px);
+  padding: 9px 15px;
   border-radius: 999px;
   border: 1.5px solid #f5dda2;
-  background: linear-gradient(135deg, rgba(28, 20, 14, 0.92) 0%, rgba(16, 12, 26, 0.94) 100%);
+  background: linear-gradient(135deg, rgba(28, 20, 14, 0.96) 0%, rgba(16, 12, 26, 0.97) 100%);
   color: #f5dda2;
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   box-shadow:
-    0 8px 26px rgba(0, 0, 0, 0.62),
-    0 0 20px rgba(245, 221, 162, 0.42),
+    0 8px 24px rgba(0, 0, 0, 0.68),
+    0 0 18px rgba(245, 221, 162, 0.42),
     inset 0 1px 0 rgba(255, 244, 210, 0.3);
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
   touch-action: none;
-  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.15);
   white-space: nowrap;
 }
 
@@ -555,15 +554,14 @@
   gap: 1px;
   border-radius: 50%;
   border: 1.5px solid rgba(217, 178, 99, 0.56);
-  background: radial-gradient(circle at 35% 28%, rgba(42, 34, 58, 0.9), rgba(10, 8, 18, 0.92));
+  background: radial-gradient(circle at 35% 28%, rgba(46, 36, 66, 0.96), rgba(10, 8, 18, 0.97));
   color: #f5dda2;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 240, 200, 0.22);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.24);
   pointer-events: auto;
   cursor: pointer;
   touch-action: none;
   overflow: hidden;
+  will-change: transform;
   transition: transform 0.1s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -686,9 +684,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 16px 12px 14px;
-  background: rgba(4, 3, 9, 0.66);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(4, 3, 9, 0.78);
   touch-action: pan-y;
 }
 
@@ -953,3 +949,166 @@
 }
 
 .lw-portal-flash.active { opacity: 1; }
+
+/* ==================== LOTM CHARACTER PORTRAITS & CRESTS ==================== */
+.lw-modal-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lw-npc-portrait {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid #e2bc68;
+  box-shadow: 0 0 16px rgba(217, 178, 99, 0.42), inset 0 0 8px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+  background: #120d1a;
+}
+
+.lw-npc-crest {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f5dda2;
+  background: radial-gradient(circle at 35% 30%, rgba(56, 40, 74, 0.95), rgba(16, 12, 24, 0.98));
+  border: 1.5px solid var(--crest-col, #d9b263);
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.55);
+}
+
+/* ==================== AGED PARCHMENT ROSELLE DIARY ==================== */
+.world-overlay-card.lw-parchment {
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255, 245, 214, 0.92), transparent 62%),
+    linear-gradient(165deg, #efe0b8 0%, #dfc790 52%, #c9ac72 100%);
+  border: 2px solid #7d5324;
+  color: #2b1a0c;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.8),
+    inset 0 0 28px rgba(104, 62, 22, 0.34);
+}
+
+.world-overlay-card.lw-parchment .lw-modal-kicker {
+  color: #7d2224;
+  letter-spacing: 0.22em;
+}
+
+.world-overlay-card.lw-parchment .lw-modal-title {
+  color: #2a1808;
+  text-shadow: none;
+}
+
+.world-overlay-card.lw-parchment .lw-modal-role {
+  color: #5b3b1c;
+}
+
+.world-overlay-card.lw-parchment .lw-modal-close {
+  border-color: rgba(110, 68, 24, 0.45);
+  background: rgba(62, 34, 10, 0.1);
+  color: #3a220c;
+}
+
+.world-overlay-card.lw-parchment .lw-modal-quote {
+  border-left: 3px solid #8a2428;
+  background: rgba(94, 58, 22, 0.08);
+  color: #241406;
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 14px;
+  line-height: 1.62;
+}
+
+.world-overlay-card.lw-parchment .lw-reward-chip {
+  background: rgba(122, 42, 32, 0.14);
+  border-color: rgba(122, 42, 32, 0.42);
+  color: #5c1b18;
+}
+
+.world-overlay-card.lw-parchment .lw-btn {
+  background: rgba(62, 36, 12, 0.12);
+  border-color: rgba(104, 62, 20, 0.45);
+  color: #2b1a0c;
+}
+
+.world-overlay-card.lw-parchment .lw-btn-gold {
+  background: linear-gradient(135deg, #6e1f26 0%, #9f2d34 100%);
+  border-color: #d9a06c;
+  color: #fff2d8;
+}
+
+.lw-wax-seal {
+  position: absolute;
+  top: 12px;
+  right: 50px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c83e48, #6b141c 75%);
+  border: 1.5px solid #450b10;
+  box-shadow: 0 3px 8px rgba(40, 8, 12, 0.45), inset 0 1px 3px rgba(255, 190, 190, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f4d6a4;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  transform: rotate(-10deg);
+}
+
+/* ==================== TAROT CLUB GATHERING ==================== */
+.lw-gathering-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lw-gathering-row {
+  padding: 8px 11px;
+  border-left: 2.5px solid var(--seat-col, #e2bc68);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.lw-gathering-who {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--seat-col, #f5dda2);
+  margin-bottom: 2px;
+}
+
+.lw-gathering-line {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #efe4cc;
+}
+
+.lw-gathering-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  background: radial-gradient(circle at 50% 34%, rgba(235, 68, 82, 0.68) 0%, rgba(128, 22, 34, 0.32) 48%, rgba(10, 4, 14, 0.72) 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.lw-gathering-flash.active { opacity: 1; }
+

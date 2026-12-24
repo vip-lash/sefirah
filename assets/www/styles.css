@@ -253,9 +253,47 @@ input, textarea {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: linear-gradient(180deg, rgba(6, 4, 10, 0.92) 0%, rgba(6, 4, 10, 0.65) 75%, transparent 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(180deg, rgba(6, 4, 10, 0.96) 0%, rgba(6, 4, 10, 0.84) 70%, transparent 100%);
+}
+
+/* ==================== CODEX SUB-SWITCHER ==================== */
+.codex-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(12, 9, 18, 0.94);
+  border: 1px solid rgba(217, 178, 99, 0.3);
+}
+.codex-tab-btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 8px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.codex-tab-btn.active {
+  background: linear-gradient(135deg, rgba(217, 178, 99, 0.28), rgba(196, 54, 66, 0.28));
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  box-shadow: 0 0 14px rgba(217, 178, 99, 0.22);
+}
+.codex-pane {
+  display: none;
+}
+.codex-pane.active {
+  display: block;
+}
+#episodes-root {
+  min-height: 60vh;
 }
 
 .top-brand {
@@ -374,12 +412,11 @@ input, textarea {
 /* ==================== ORNATE PANEL ==================== */
 .gothic-panel {
   position: relative;
-  background: linear-gradient(160deg, rgba(22, 17, 30, 0.84) 0%, rgba(11, 8, 16, 0.88) 100%);
-  border: 1px solid var(--gold-dim);
+  background: linear-gradient(160deg, rgba(22, 16, 30, 0.94) 0%, rgba(10, 7, 15, 0.96) 100%);
+  border: 1px solid rgba(217, 178, 99, 0.32);
   border-radius: 14px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 179, 0.14);
+  contain: layout style;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 232, 179, 0.14);
 }
 
 .gothic-panel::before,
@@ -786,6 +823,7 @@ input, textarea {
   cursor: pointer;
   transform-style: preserve-3d;
   will-change: transform;
+  contain: layout style;
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
@@ -941,6 +979,34 @@ input, textarea {
 .char-card {
   padding: 13px 14px;
   margin-bottom: 10px;
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: 200px;
+}
+.char-card.char-featured {
+  border-color: rgba(217, 178, 99, 0.56);
+  background: linear-gradient(155deg, rgba(30, 22, 40, 0.96) 0%, rgba(12, 8, 18, 0.98) 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68), 0 0 22px rgba(217, 178, 99, 0.14);
+}
+.char-with-portrait {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.char-portrait {
+  width: 74px;
+  height: 98px;
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72), 0 0 14px rgba(217, 178, 99, 0.25);
+  background: #0a070f;
+}
+.char-body-col {
+  flex: 1;
+  min-width: 0;
 }
 .char-top {
   display: flex;
@@ -1204,6 +1270,9 @@ input, textarea {
   border: 1px solid var(--gold-line);
   background: #0c0912;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: 280px;
 }
 .sef-hero {
   position: relative;
@@ -1298,14 +1367,12 @@ input, textarea {
   gap: 6px;
   padding: 5px 8px;
   border-radius: 999px;
-  background: rgba(10, 8, 16, 0.84);
-  border: 1px solid var(--gold-dim);
+  background: rgba(10, 8, 16, 0.94);
+  border: 1px solid rgba(217, 178, 99, 0.36);
   color: var(--gold-bright);
   font-size: 9px;
   letter-spacing: 0.14em;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -1454,11 +1521,10 @@ input, textarea {
   gap: 8px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(10, 8, 16, 0.78);
-  border: 1px solid rgba(217, 178, 99, 0.26);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  background: rgba(10, 8, 16, 0.92);
+  border: 1px solid rgba(217, 178, 99, 0.34);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.22s ease;
 }
 .swipe-chev {
   background: none;
@@ -1499,11 +1565,9 @@ input, textarea {
   padding: 6px 6px calc(var(--safe-bot) + 6px);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background: linear-gradient(180deg, rgba(10, 8, 16, 0.88) 0%, rgba(5, 4, 8, 0.98) 100%);
-  border-top: 1px solid var(--gold-dim);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(180deg, rgba(13, 10, 20, 0.96) 0%, rgba(5, 4, 8, 0.99) 100%);
+  border-top: 1px solid rgba(217, 178, 99, 0.36);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(245, 221, 162, 0.12);
 }
 
 .nav-item {

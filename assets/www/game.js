@@ -1183,11 +1183,44 @@ window.LOTM_GAME = (() => {
       digestion: 15,
       xp: 80,
       svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M22 14 L52 46 M60 8 L60 44 M98 14 L68 46" stroke="#c59bff" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.8"/>
-        <path d="M60 26 C44 26 36 38 36 52 L24 96 L46 88 L60 108 L74 88 L96 96 L84 52 C84 38 76 26 60 26Z" fill="#1b1228" stroke="#c59bff" stroke-width="2.2"/>
-        <circle cx="51" cy="50" r="4.5" fill="#f5dda2"/><circle cx="69" cy="50" r="4.5" fill="#f5dda2"/>
-        <path d="M46 66 Q60 76 74 66" stroke="#f5dda2" stroke-width="2" stroke-linecap="round"/>
-        <path d="M28 58 L14 78 M92 58 L106 78" stroke="#c59bff" stroke-width="2" stroke-linecap="round"/>
+        <defs>
+          <radialGradient id="marGlow" cx="50%" cy="46%" r="50%">
+            <stop offset="0%" stop-color="#c59bff" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#0b0612" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="56" r="54" fill="url(#marGlow)"/>
+        <!-- Taut luminous Spirit Body Threads from shadow claws above -->
+        <g stroke="#dce4ff" stroke-width="1" opacity="0.72">
+          <line x1="20" y1="8" x2="36" y2="54"/>
+          <line x1="34" y1="4" x2="51" y2="48"/>
+          <line x1="60" y1="2" x2="60" y2="42"/>
+          <line x1="86" y1="4" x2="69" y2="48"/>
+          <line x1="100" y1="8" x2="84" y2="54"/>
+          <line x1="28" y1="10" x2="26" y2="76"/>
+          <line x1="92" y1="10" x2="94" y2="76"/>
+        </g>
+        <!-- Dark aristocratic cloak & high Victorian collar -->
+        <path d="M22 114 L30 74 L44 64 L60 72 L76 64 L90 74 L98 114 Z" fill="#0d0814" stroke="#7d5ca8" stroke-width="1.5"/>
+        <path d="M38 66 L32 54 L46 58 L60 78 L74 58 L88 54 L82 66 L60 92 Z" fill="#170f24" stroke="#a680db" stroke-width="1.1"/>
+        <!-- Silk top hat silhouette -->
+        <path d="M40 34 L43 10 L77 10 L80 34 Z" fill="#0a0610" stroke="#9e7bd1" stroke-width="1.3"/>
+        <rect x="42" y="29" width="36" height="4.5" fill="#5e3a88" opacity="0.85"/>
+        <ellipse cx="60" cy="35" rx="28" ry="4.5" fill="#0a0610" stroke="#c59bff" stroke-width="1.3"/>
+        <!-- Hollow cracked porcelain mask -->
+        <path d="M44 37 C42 52 46 66 60 72 C74 66 78 52 76 37 Z" fill="#ece5f5" stroke="#8a74a8" stroke-width="1.2"/>
+        <path d="M51 44 L48 56 L52 63 M69 44 L73 53 L68 65" stroke="#3a2452" stroke-width="1" opacity="0.72"/>
+        <!-- Empty hollow eye sockets with faint spectral pinpoints -->
+        <ellipse cx="52" cy="49" rx="4.4" ry="5.6" fill="#09050e"/>
+        <ellipse cx="68" cy="49" rx="4.4" ry="5.6" fill="#09050e"/>
+        <circle cx="52" cy="49" r="1.2" fill="#d9b2ff"/>
+        <circle cx="68" cy="49" r="1.2" fill="#d9b2ff"/>
+        <!-- Subtle stitched hollow line instead of a smile -->
+        <path d="M53 62 L67 62" stroke="#2c1d3d" stroke-width="1.1" opacity="0.85"/>
+        <path d="M56 60 L56 64 M60 59.5 L60 64.5 M64 60 L64 64" stroke="#2c1d3d" stroke-width="0.9" opacity="0.85"/>
+        <!-- Gloved clawed puppet fingers pulling threads -->
+        <path d="M16 78 L24 68 L28 73 L34 65 L35 77 L28 86 Z" fill="#120c1a" stroke="#c59bff" stroke-width="1.2"/>
+        <path d="M104 78 L96 68 L92 73 L86 65 L85 77 L92 86 Z" fill="#120c1a" stroke="#c59bff" stroke-width="1.2"/>
       </svg>`
     },
     {
@@ -1204,11 +1237,53 @@ window.LOTM_GAME = (() => {
       digestion: 17,
       xp: 95,
       svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M36 96 C20 74 18 42 40 24 C46 18 52 34 60 20 C68 34 74 18 80 24 C102 42 100 74 84 96 L60 110Z" fill="#230d16" stroke="#e55b6b" stroke-width="2.4"/>
-        <path d="M28 48 L12 30 M92 48 L108 30 M26 70 L10 76 M94 70 L110 76" stroke="#e55b6b" stroke-width="2.4" stroke-linecap="round"/>
-        <ellipse cx="60" cy="52" rx="18" ry="10" fill="#0d060b" stroke="#ff99a4" stroke-width="1.8"/>
-        <circle cx="60" cy="52" r="5" fill="#ff5468"/>
-        <circle cx="44" cy="76" r="3" fill="#ff99a4"/><circle cx="76" cy="74" r="3.5" fill="#ff99a4"/><circle cx="60" cy="84" r="2.5" fill="#ff99a4"/>
+        <defs>
+          <radialGradient id="ramGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#c42038" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#0b0306" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="url(#ramGlow)"/>
+        <!-- Writhing abyssal fog tendrils -->
+        <g stroke="#2a0a14" stroke-width="4.5" stroke-linecap="round">
+          <path d="M60 64 C32 58 24 38 14 26"/>
+          <path d="M60 64 C88 58 96 38 106 26"/>
+          <path d="M58 66 C26 70 18 82 10 98"/>
+          <path d="M62 66 C94 70 102 82 110 98"/>
+          <path d="M44 48 C30 28 38 14 48 10"/>
+          <path d="M76 48 C90 28 82 14 72 10"/>
+        </g>
+        <g stroke="#e55b6b" stroke-width="1.2" stroke-linecap="round" opacity="0.72">
+          <path d="M54 58 C34 52 24 38 16 28"/>
+          <path d="M66 58 C86 52 96 38 104 28"/>
+          <path d="M50 70 C28 74 20 84 12 96"/>
+          <path d="M70 70 C92 74 100 84 108 96"/>
+        </g>
+        <!-- Jagged obsidian crown mass -->
+        <path d="M28 82 L22 52 L34 58 L38 28 L49 46 L60 18 L71 46 L82 28 L86 58 L98 52 L92 82 L76 102 L60 92 L44 102 Z" fill="#12040a" stroke="#b83045" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Inner fractured darkness -->
+        <path d="M36 74 L42 46 L60 56 L78 46 L84 74 L60 88 Z" fill="#070204" opacity="0.9"/>
+        <!-- Crown of asymmetric staring crimson eyes -->
+        <g>
+          <path d="M46 58 Q60 46 74 58 Q60 70 46 58 Z" fill="#1e050b" stroke="#ff7a89" stroke-width="1.5"/>
+          <ellipse cx="60" cy="58" rx="3.4" ry="6.2" fill="#ff2d46"/>
+          <circle cx="60" cy="57" r="1.3" fill="#fff0f2"/>
+
+          <path d="M30 56 Q37 50 44 56 Q37 62 30 56 Z" fill="#1a0409" stroke="#e55b6b" stroke-width="1.1"/>
+          <circle cx="37" cy="56" r="2.2" fill="#ff475e"/>
+
+          <path d="M76 56 Q83 50 90 56 Q83 62 76 56 Z" fill="#1a0409" stroke="#e55b6b" stroke-width="1.1"/>
+          <circle cx="83" cy="56" r="2.2" fill="#ff475e"/>
+
+          <path d="M40 76 Q46 71 52 76 Q46 81 40 76 Z" fill="#1a0409" stroke="#e55b6b" stroke-width="1"/>
+          <circle cx="46" cy="76" r="1.8" fill="#ff6679"/>
+
+          <path d="M68 74 Q75 69 82 74 Q75 79 68 74 Z" fill="#1a0409" stroke="#e55b6b" stroke-width="1"/>
+          <circle cx="75" cy="74" r="1.9" fill="#ff6679"/>
+
+          <path d="M54 38 Q60 33 66 38 Q60 43 54 38 Z" fill="#1a0409" stroke="#ff9aa6" stroke-width="1"/>
+          <circle cx="60" cy="38" r="1.8" fill="#ff3b54"/>
+        </g>
       </svg>`
     },
     {
@@ -1225,11 +1300,36 @@ window.LOTM_GAME = (() => {
       digestion: 20,
       xp: 120,
       svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60 24 C42 24 30 42 26 98 L60 108 L94 98 C90 42 78 24 60 24Z" fill="#18131d" stroke="#e8c47a" stroke-width="2.2"/>
-        <path d="M40 24 L60 8 L80 24 Z" fill="#0f0c14" stroke="#e8c47a" stroke-width="2"/>
-        <circle cx="60" cy="48" r="11" fill="#09070d" stroke="#e8c47a" stroke-width="1.8"/>
-        <circle cx="60" cy="48" r="3.5" fill="#f5dda2"/>
-        <path d="M88 22 C104 34 98 62 72 86 L68 96 L78 88" stroke="#f5dda2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs>
+          <radialGradient id="inceGlow" cx="56%" cy="46%" r="52%">
+            <stop offset="0%" stop-color="#e8c47a" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#0b080f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="58" r="54" fill="url(#inceGlow)"/>
+        <!-- Dark crimson script arcs written by 0-08 -->
+        <path d="M14 96 Q38 82 68 92 T106 72" stroke="#c43642" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.88"/>
+        <path d="M18 104 Q52 94 94 102" stroke="#e8c47a" stroke-width="1" stroke-dasharray="2 4" opacity="0.65"/>
+        <!-- Menacing hooded archbishop mantle -->
+        <path d="M18 112 L26 62 C30 34 40 16 54 14 C68 16 78 34 82 62 L90 112 Z" fill="#100c15" stroke="#a68548" stroke-width="1.5"/>
+        <path d="M36 58 C34 34 42 20 54 18 C66 20 74 34 72 58 L54 78 Z" fill="#07050a" stroke="#e8c47a" stroke-width="1.2"/>
+        <!-- Shadowed face beneath cowl with a single cold glint -->
+        <path d="M40 46 Q54 32 68 46 L62 66 Q54 72 46 66 Z" fill="#040306"/>
+        <circle cx="48" cy="48" r="1.8" fill="#ff5e6c"/>
+        <circle cx="60" cy="48" r="1.1" fill="#e8c47a" opacity="0.7"/>
+        <!-- Torn crimson stole -->
+        <path d="M46 70 L38 110 M62 70 L68 108" stroke="#8f1e2c" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Prominent Quill of Alzuhod (0-08) dripping crimson ink -->
+        <g transform="translate(64,14) rotate(22)">
+          <path d="M22 0 C32 14 28 38 12 64 L8 72 L4 66 C12 40 12 18 22 0 Z" fill="#f3e6ca" stroke="#b59457" stroke-width="1.2"/>
+          <path d="M22 0 L6 74" stroke="#5a3f1a" stroke-width="1.4"/>
+          <path d="M18 18 L24 21 M16 28 L23 30 M14 38 L21 40 M12 48 L18 49" stroke="#a88c58" stroke-width="0.9"/>
+          <!-- Glowing crimson nib & ink drop -->
+          <path d="M6 68 L3 80 L9 72 Z" fill="#ff475e"/>
+          <circle cx="3" cy="84" r="2.6" fill="#ff2e48"/>
+        </g>
+        <!-- Crisp 0-08 sigil stamp -->
+        <text x="20" y="34" fill="#ff7382" font-family="Georgia,serif" font-size="11" font-weight="700" letter-spacing="1" opacity="0.88">0-08</text>
       </svg>`
     },
     {
@@ -1245,15 +1345,12 @@ window.LOTM_GAME = (() => {
       coins: 125,
       digestion: 22,
       xp: 140,
-      svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M32 32 L60 12 L88 32 L80 38 L40 38Z" fill="#101824" stroke="#7fd9ee" stroke-width="2"/>
-        <path d="M36 42 C36 74 44 96 60 104 C76 96 84 74 84 42Z" fill="#121822" stroke="#7fd9ee" stroke-width="2"/>
-        <circle cx="48" cy="58" r="4" fill="#c7e8f5" opacity="0.5"/>
-        <circle cx="72" cy="58" r="11" fill="rgba(127,217,238,0.16)" stroke="#d9f6ff" stroke-width="2.5"/>
-        <circle cx="72" cy="58" r="4" fill="#ffffff"/>
-        <path d="M83 61 C94 74 90 92 78 98" stroke="#d9f6ff" stroke-width="1.6" stroke-dasharray="3 2"/>
-        <path d="M46 78 Q60 88 74 78" stroke="#7fd9ee" stroke-width="2" stroke-linecap="round"/>
-      </svg>`
+      svg: `<div class="duel-boss-portrait-wrap">
+        <div class="duel-clockwork-ring"></div>
+        <img class="duel-portrait-img" src="img/char_amon.jpg" alt="Amon's Monocle Avatar" draggable="false" />
+        <div class="duel-portrait-vignette"></div>
+        <div class="duel-monocle-glint"></div>
+      </div>`
     },
     {
       id: "full-moon",
@@ -1269,11 +1366,41 @@ window.LOTM_GAME = (() => {
       digestion: 25,
       xp: 165,
       svg: `<svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="60" cy="60" r="34" fill="#2d0914" stroke="#ff536d" stroke-width="2.6"/>
-        <circle cx="60" cy="60" r="46" stroke="#ff536d" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>
-        <path d="M40 42 L54 56 L46 74 M80 38 L66 56 L78 78" stroke="#ff99a8" stroke-width="1.6" opacity="0.8"/>
-        <ellipse cx="60" cy="60" rx="18" ry="9" fill="#0d0308" stroke="#ffccd3" stroke-width="1.8"/>
-        <circle cx="60" cy="60" r="5" fill="#ff3b5c"/>
+        <defs>
+          <radialGradient id="moonCore" cx="46%" cy="42%" r="54%">
+            <stop offset="0%" stop-color="#ff536d"/>
+            <stop offset="52%" stop-color="#8c0e24"/>
+            <stop offset="100%" stop-color="#22030a"/>
+          </radialGradient>
+        </defs>
+        <!-- Outer occult halo ring -->
+        <circle cx="60" cy="56" r="50" stroke="#ff536d" stroke-width="0.9" stroke-dasharray="3 5" opacity="0.62"/>
+        <!-- Crossed Hermetic iron chains -->
+        <path d="M12 22 L108 92" stroke="#5d5366" stroke-width="3.2" stroke-dasharray="7 3"/>
+        <path d="M108 22 L12 92" stroke="#5d5366" stroke-width="3.2" stroke-dasharray="7 3"/>
+        <path d="M12 22 L108 92" stroke="#c8bcd4" stroke-width="0.9" stroke-dasharray="7 3" opacity="0.65"/>
+        <path d="M108 22 L12 92" stroke="#c8bcd4" stroke-width="0.9" stroke-dasharray="7 3" opacity="0.65"/>
+        <!-- Cracked crimson blood moon -->
+        <circle cx="60" cy="56" r="35" fill="url(#moonCore)" stroke="#ff7a8f" stroke-width="1.8"/>
+        <!-- Fractured lunar fissures & crimson craters -->
+        <path d="M36 42 L48 52 L43 66 L54 78 M82 34 L70 49 L77 62 L66 80 M58 22 L54 36 L65 44" stroke="#180207" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M36 42 L48 52 L43 66 M82 34 L70 49 L77 62" stroke="#ff99a8" stroke-width="0.7" opacity="0.65"/>
+        <!-- Vertical weeping scarlet tears dripping off the moon -->
+        <path d="M43 84 L43 102 M54 88 L54 112 M66 86 L66 106 M76 81 L76 96" stroke="#ff2e4c" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="43" cy="104" r="2" fill="#ff4762"/>
+        <circle cx="54" cy="114" r="2.3" fill="#ff4762"/>
+        <circle cx="66" cy="108" r="1.9" fill="#ff4762"/>
+        <!-- Ancient Hermetic runes orbiting perimeter -->
+        <g fill="#ffb3be" font-family="Georgia,serif" font-size="9" opacity="0.88">
+          <text x="56" y="13">☿</text>
+          <text x="106" y="59">☽</text>
+          <text x="6" y="59">♄</text>
+          <text x="56" y="116" opacity="0.55">✦</text>
+        </g>
+        <!-- Piercing slit inside deepest fissure -->
+        <path d="M46 56 Q60 48 74 56 Q60 64 46 56 Z" fill="#120105" stroke="#ffccd3" stroke-width="1.2"/>
+        <ellipse cx="60" cy="56" rx="2.6" ry="5" fill="#ff2143"/>
+        <circle cx="60" cy="56" r="1" fill="#fff"/>
       </svg>`
     }
   ];
