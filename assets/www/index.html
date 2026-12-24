@@ -3,13 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Sefirah — Lord of the Mysteries</title>
+  <title>Sefirah — Lord of the Mysteries Grimoire</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="game.css" />
-  <link rel="stylesheet" href="world.css" />
-  <link rel="stylesheet" href="episodes.css" />
 </head>
-<body class="world-active">
+<body>
 
   <!-- Atmospheric Painted Wallpaper & Live Particle Canvas -->
   <div id="bg-wallpaper"></div>
@@ -20,10 +18,11 @@
   <div id="ritual-splash">
     <div class="splash-sigil-wrap">
       <div class="splash-ring"></div>
+      <div class="splash-ring-outer"></div>
       <img src="img/emblem.jpg" alt="Crimson Moon Emblem" class="splash-emblem" />
     </div>
-    <div class="font-engraved" style="font-size:10px;color:#ee5c68;letter-spacing:0.3em;">Above the Gray Fog</div>
-    <h1 class="font-display" style="margin:6px 0 4px;font-size:28px;color:#f5dda2;text-shadow:0 0 24px rgba(217,178,99,0.5);">Sefirah</h1>
+    <div class="font-engraved splash-kicker">Above the Gray Fog</div>
+    <h1 class="font-display splash-title">Sefirah</h1>
     <p class="splash-chant">
       &ldquo;The Fool that doesn&rsquo;t belong to this era;<br/>
       The Mysterious Ruler above the Gray Fog;<br/>
@@ -32,7 +31,7 @@
     <button id="enter-fog-btn" class="splash-enter-btn font-engraved" type="button">
       Enter Sefirah Castle
     </button>
-    <div class="splash-hint font-ui">Interactive World &middot; Episodes Ch. 300&ndash;320 &middot; Headphones</div>
+    <div class="splash-hint font-ui">Mythical Book 1 Compendium &middot; 220 Sequences &middot; Headphones</div>
   </div>
 
   <!-- Floating Top Bar -->
@@ -56,48 +55,231 @@
   <!-- Main Scrollable App Shell -->
   <main id="app-shell">
 
-    <!-- ==================== 1. INTERACTIVE LOTM WORLD ==================== -->
-    <section id="screen-world" class="screen screen-world active" aria-label="Interactive Lord of the Mysteries World">
-      <div id="world-root"></div>
-    </section>
-
-    <!-- ==================== 2. ANIMATED CHAPTER EPISODES (CH. 300–320) ==================== -->
-    <section id="screen-episodes" class="screen" aria-label="Animated Chapter Episodes">
-      <div id="episodes-root"></div>
-    </section>
-
-    <!-- ==================== 3. PATHWAYS (22 PAINTED TAROT DECK) ==================== -->
-    <section id="screen-pathways" class="screen">
-      <div class="divider-rune font-engraved" style="margin-top:6px;">The 22 Standard Pathways</div>
-      <div class="search-wrap font-ui">
-        <span class="search-icon">&#8981;</span>
-        <input id="pathway-search" class="search-input" type="text" placeholder="Search pathway, alt name, sequence (e.g. Witch, Amon)..." />
-        <button id="pathway-clear" class="search-clear" type="button">&#10005;</button>
-      </div>
-      <div id="pathway-group-chips" class="chip-row font-ui"></div>
-      <div id="pathway-count" class="font-ui" style="font-size:11px;color:var(--ink-muted);margin:6px 2px 4px;"></div>
-      <div id="tarot-grid" class="tarot-grid"></div>
-    </section>
-
-    <!-- ==================== 4. TRIALS, DIVINATION & ACTING VIAL ==================== -->
-    <section id="screen-divination" class="screen">
-      <!-- Compact Player RPG Badge -->
+    <!-- ==================== 1. SANCTUM (HOME) ==================== -->
+    <section id="screen-sanctum" class="screen active">
+      <!-- Compact Player RPG Badge & Quick Trials Pill -->
       <div class="sanctum-hud font-ui">
         <div id="sanctum-rpg-badge" class="rpg-badge">
           <span class="rpg-badge-rank" id="hud-rank">Seeker</span>
           <span class="rpg-badge-sep">&middot;</span>
           <span class="rpg-badge-coins font-mono" id="hud-coins">&pound;0</span>
         </div>
-        <button id="replay-ritual-btn" class="icon-pill font-ui" type="button" style="height:30px;">
+        <button id="sanctum-replay-btn" class="icon-pill font-ui" type="button" style="height:30px;">
           <span>&#10022;</span>
           <span>Gray Fog Veil</span>
         </button>
       </div>
 
-      <!-- Bound Pathway Banner -->
-      <div id="bound-banner" class="gothic-panel bound-banner"></div>
+      <!-- Museum-Grade Gilded Celestial Altar -->
+      <div class="hero-altar">
+        <div class="hero-moon-halo" aria-hidden="true"></div>
+        <div class="astrolabe-frame">
+          <svg class="astrolabe-svg astrolabe-outer" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+            <circle cx="120" cy="120" r="115" stroke="#d9b263" stroke-width="0.7" stroke-dasharray="2 7" opacity="0.55"/>
+            <circle cx="120" cy="120" r="106" stroke="#f5dda2" stroke-width="0.45" opacity="0.35"/>
+            <path d="M120 5 L123 13 L120 21 L117 13 Z" fill="#f5dda2" opacity="0.8"/>
+            <path d="M120 235 L123 227 L120 219 L117 227 Z" fill="#f5dda2" opacity="0.8"/>
+            <path d="M5 120 L13 123 L21 120 L13 117 Z" fill="#ee5c68" opacity="0.75"/>
+            <path d="M235 120 L227 123 L219 120 L227 117 Z" fill="#ee5c68" opacity="0.75"/>
+          </svg>
+          <svg class="astrolabe-svg astrolabe-mid" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+            <circle cx="100" cy="100" r="93" stroke="#d9b263" stroke-width="0.95" stroke-dasharray="4 4" opacity="0.72"/>
+            <polygon points="100,8 179.7,146 20.3,146" stroke="#d9b263" stroke-width="0.65" opacity="0.38"/>
+            <polygon points="100,192 20.3,54 179.7,54" stroke="#ee5c68" stroke-width="0.6" opacity="0.34"/>
+            <circle cx="100" cy="8" r="2.4" fill="#f5dda2"/>
+            <circle cx="100" cy="192" r="2.4" fill="#f5dda2"/>
+            <circle cx="12" cy="100" r="2.4" fill="#ee5c68"/>
+            <circle cx="188" cy="100" r="2.4" fill="#ee5c68"/>
+          </svg>
+          <svg class="astrolabe-svg astrolabe-inner" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <circle cx="80" cy="80" r="72" stroke="#f5dda2" stroke-width="0.8" opacity="0.52"/>
+            <circle cx="80" cy="80" r="66" stroke="#c43642" stroke-width="0.65" stroke-dasharray="1 5" opacity="0.65"/>
+            <rect x="33" y="33" width="94" height="94" transform="rotate(45 80 80)" stroke="#d9b263" stroke-width="0.55" opacity="0.34"/>
+          </svg>
+          <img src="img/emblem.jpg" alt="Crimson Moon Keyhole" class="hero-emblem-img" />
+        </div>
+        <div class="hero-kicker font-engraved">Fifth Epoch &middot; Book 1 Reliquary</div>
+        <h1 class="hero-title font-display">Sefirah</h1>
+        <div class="hero-subtitle-line font-engraved">Lord of the Mysteries</div>
+        <p class="hero-sub font-ui">
+          Every Pathway, all 220 Sequence dossiers, and the complete Book 1 Character Chronicle by journey &amp; volume.
+        </p>
 
-      <div class="divider-rune font-engraved" style="margin-top:14px;">Gray Fog Trials &amp; Play</div>
+        <!-- Global Omnibox Search -->
+        <div class="omnibox-wrap font-ui" data-no-tab-swipe>
+          <span class="search-icon omnibox-icon">&#10023;</span>
+          <input id="global-search" class="search-input omnibox-input" type="text" autocomplete="off"
+                 placeholder="Search pathways, 220 sequences, characters, aliases, sefirot..." />
+          <button id="global-clear" class="search-clear" type="button" aria-label="Clear search">&#10005;</button>
+          <div id="global-results" class="omnibox-results" aria-live="polite"></div>
+        </div>
+
+        <div class="stats-4 font-ui">
+          <div class="stat-gem" data-jump-tab="pathways"><div class="stat-val font-mono">22</div><div class="stat-lbl">Pathways</div></div>
+          <div class="stat-gem" data-jump-tab="pathways" data-open-seq-mode="1"><div class="stat-val font-mono">220</div><div class="stat-lbl">Sequences</div></div>
+          <div class="stat-gem" data-jump-tab="characters"><div class="stat-val font-mono" id="stat-char-count">&mdash;</div><div class="stat-lbl">Characters</div></div>
+          <div class="stat-gem" data-jump-tab="characters"><div class="stat-val font-mono">8</div><div class="stat-lbl">Volumes</div></div>
+        </div>
+      </div>
+
+      <!-- Your Bound Pathway Card -->
+      <div id="bound-banner" class="gothic-panel reliquary-panel bound-banner"></div>
+
+      <!-- Rotating Epigraph / Honorific Quote Seal -->
+      <div id="quote-seal" class="quote-seal gothic-panel">
+        <div id="quote-text" class="quote-seal-text"></div>
+        <div class="quote-seal-src font-ui">
+          <span id="quote-src"></span>
+          <span>Tap for echo &#8635;</span>
+        </div>
+      </div>
+
+      <!-- Filigree Reliquary Gateways -->
+      <div class="divider-rune font-engraved">
+        <svg class="divider-gem" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polygon points="9,1 17,9 9,17 1,9" stroke="#d9b263" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#f5dda2"/></svg>
+        <span>Grand Archives</span>
+        <svg class="divider-gem" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polygon points="9,1 17,9 9,17 1,9" stroke="#d9b263" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#f5dda2"/></svg>
+      </div>
+      <div class="ritual-grid font-ui">
+        <button type="button" class="ritual-tile ritual-tile-featured" data-jump-tab="characters">
+          <span class="tile-glow crimson"></span>
+          <span class="ritual-tile-icon">&#9766;</span>
+          <div class="ritual-tile-title font-display">Book 1 Souls</div>
+          <div class="ritual-tile-sub">Every character &amp; full journey across Vols. 1&ndash;8</div>
+        </button>
+        <button type="button" class="ritual-tile" data-jump-tab="pathways" data-open-seq-mode="1">
+          <span class="tile-glow"></span>
+          <span class="ritual-tile-icon">&#10022;</span>
+          <div class="ritual-tile-title font-display">220 Sequences</div>
+          <div class="ritual-tile-sub">Powers, acting method, rituals &amp; holders</div>
+        </button>
+        <button type="button" class="ritual-tile" data-jump-tab="sefirot">
+          <span class="tile-glow"></span>
+          <span class="ritual-tile-icon">&#9672;</span>
+          <div class="ritual-tile-title font-display">9 Sefirot &amp; Laws</div>
+          <div class="ritual-tile-sub">Pillars, realms, Gray Fog &amp; sealed artifacts</div>
+        </button>
+        <button type="button" class="ritual-tile" data-jump-tab="trials">
+          <span class="tile-glow crimson"></span>
+          <span class="ritual-tile-icon">&#9789;</span>
+          <div class="ritual-tile-title font-display">Mystic Trials</div>
+          <div class="ritual-tile-sub">Tarot deck, rune casting, pendulum &amp; duels</div>
+        </button>
+      </div>
+
+      <!-- The Two Supreme Pillars Showcase -->
+      <div class="divider-rune font-engraved">
+        <svg class="divider-gem" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polygon points="9,1 17,9 9,17 1,9" stroke="#ee5c68" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#f5dda2"/></svg>
+        <span>Supreme Pillars</span>
+        <svg class="divider-gem" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polygon points="9,1 17,9 9,17 1,9" stroke="#ee5c68" stroke-width="1.2"/><circle cx="9" cy="9" r="2.2" fill="#f5dda2"/></svg>
+      </div>
+      <div class="pillar-strip">
+        <div class="pillar-card" data-open-pathway="fool">
+          <img src="img/group_mysteries.jpg" alt="Lord of the Mysteries" />
+          <div class="pillar-overlay">
+            <div class="pillar-tag font-engraved">Pillar I</div>
+            <div class="pillar-name font-display">Lord of the Mysteries</div>
+            <div class="pillar-sefirah font-ui">Fool &middot; Error &middot; Door</div>
+          </div>
+        </div>
+        <div class="pillar-card" data-open-pathway="visionary">
+          <img src="img/group_god-almighty.jpg" alt="God Almighty" />
+          <div class="pillar-overlay">
+            <div class="pillar-tag font-engraved">Pillar II</div>
+            <div class="pillar-name font-display">God Almighty</div>
+            <div class="pillar-sefirah font-ui">5 Neighboring Paths</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PATHWAYS & 220 SEQUENCES ==================== -->
+    <section id="screen-pathways" class="screen">
+      <div class="divider-rune font-engraved" style="margin-top:6px;">The 22 Pathways &amp; 220 Sequences</div>
+
+      <!-- Mode Toggle: 22 Pathways vs 220 Sequences -->
+      <div class="mode-switcher font-ui" role="tablist" aria-label="Pathways view mode">
+        <button id="pw-mode-paths" type="button" class="mode-tab-btn active" data-pw-mode="paths" role="tab">22 Pathways</button>
+        <button id="pw-mode-seqs" type="button" class="mode-tab-btn" data-pw-mode="seqs" role="tab">220 Sequences</button>
+      </div>
+
+      <!-- Sub-view A: 22 Painted Tarot Cards -->
+      <div id="pw-view-paths">
+        <div class="search-wrap font-ui">
+          <span class="search-icon">&#8981;</span>
+          <input id="pathway-search" class="search-input" type="text" placeholder="Search pathway, alt name, sequence (e.g. Witch, Amon)..." />
+          <button id="pathway-clear" class="search-clear" type="button">&#10005;</button>
+        </div>
+        <div id="pathway-group-chips" class="chip-row font-ui"></div>
+        <div id="pathway-count" class="list-meta font-ui"></div>
+        <div id="tarot-grid" class="tarot-grid"></div>
+      </div>
+
+      <!-- Sub-view B: 220 Sequences Global Finder -->
+      <div id="pw-view-seqs" style="display:none;">
+        <div class="search-wrap font-ui">
+          <span class="search-icon">&#8981;</span>
+          <input id="seq-search" class="search-input" type="text" placeholder="Search all 220 sequences (e.g. Witch, Scholar, Miracle, Error)..." />
+          <button id="seq-clear" class="search-clear" type="button">&#10005;</button>
+        </div>
+        <div id="seq-tier-chips" class="chip-row font-ui"></div>
+        <div id="seq-count" class="list-meta font-ui"></div>
+        <div id="seq-global-list" class="seq-global-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CHARACTERS (FULL BOOK 1 CHRONICLE) ==================== -->
+    <section id="screen-characters" class="screen">
+      <div class="divider-rune font-engraved" style="margin-top:6px;">Book 1 Character Chronicle</div>
+
+      <div class="search-wrap font-ui">
+        <span class="search-icon">&#8981;</span>
+        <input id="char-search" class="search-input" type="text" placeholder="Search name, alias, pathway, quote, event, ch. or vol..." />
+        <button id="char-clear" class="search-clear" type="button">&#10005;</button>
+      </div>
+
+      <!-- Multi-Filter Controls -->
+      <div class="char-controls-row font-ui">
+        <select id="char-pathway-select" class="reliquary-select" aria-label="Filter by Pathway">
+          <option value="all">All Pathways</option>
+        </select>
+        <select id="char-sort-select" class="reliquary-select" aria-label="Sort characters">
+          <option value="chapter">Sort: Chapter</option>
+          <option value="volume">Sort: By Volume</option>
+          <option value="az">Sort: A &ndash; Z</option>
+          <option value="power">Sort: Power Tier</option>
+        </select>
+        <button id="char-view-toggle" type="button" class="view-pill-btn" title="Toggle Grouped / Flat view">Grouped</button>
+      </div>
+
+      <div id="volume-chips" class="chip-row font-ui"></div>
+      <div id="faction-chips" class="chip-row font-ui" style="margin-top:3px;"></div>
+      <div id="status-chips" class="chip-row font-ui" style="margin-top:3px;"></div>
+      <div id="char-count-row" class="list-meta font-ui">
+        <span id="char-count"></span>
+        <button id="char-reset-filters" type="button" class="reset-link" style="display:none;">Reset filters</button>
+      </div>
+      <div id="char-list" style="margin-top:6px;"></div>
+    </section>
+
+    <!-- ==================== 4. SEFIROT & CODEX ==================== -->
+    <section id="screen-sefirot" class="screen">
+      <div class="divider-rune font-engraved" style="margin-top:6px;">The 9 Sefirot &amp; Pillars</div>
+      <div id="sefirot-list"></div>
+
+      <div class="divider-rune font-engraved">Three Realms &amp; The Gray Fog</div>
+      <div id="realms-list"></div>
+
+      <div class="divider-rune font-engraved">Laws of the Beyonder</div>
+      <div id="laws-list"></div>
+
+      <div class="divider-rune font-engraved">Sealed Artifact Grades</div>
+      <div id="artifacts-list"></div>
+    </section>
+
+    <!-- ==================== 5. TRIALS, DIVINATION & ACTING VIAL ==================== -->
+    <section id="screen-trials" class="screen">
+      <div class="divider-rune font-engraved" style="margin-top:6px;">Gray Fog Trials &amp; Play</div>
 
       <!-- Interactive Game Arena (Swipe Tarot Deck / Trace Runes / Beyonder Duel) -->
       <div id="game-hub-root"></div>
@@ -150,7 +332,7 @@
         </div>
         <div style="display:flex;gap:8px;">
           <button id="draw-tarot-btn" class="magic-btn font-engraved" type="button">Draw Card</button>
-          <button id="inspect-drawn-btn" class="magic-btn font-engraved" type="button" style="display:none;background:rgba(20,16,30,0.85);">Open Grimoire</button>
+          <button id="inspect-drawn-btn" class="magic-btn font-engraved" type="button" style="display:none;background:rgba(20,16,30,0.9);">Open Grimoire</button>
         </div>
       </div>
 
@@ -158,7 +340,7 @@
       <div class="gothic-panel" style="padding:15px 14px;" id="card-vial">
         <div class="font-display" style="font-size:19px;color:var(--gold-bright);">Acting Method Potion Vial</div>
         <div class="font-ui" style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">
-          Track your digestion progress for your bound pathway &amp; sequence. Explore the World, watch Episodes &amp; win trials.
+          Track digestion for your bound pathway &amp; sequence. Win trials to fill it faster.
         </div>
         <div class="alchemy-wrap">
           <div class="vial-outer">
@@ -178,123 +360,89 @@
         </div>
         <div style="display:flex;gap:8px;margin-top:10px;">
           <button id="act-step-btn" class="magic-btn font-engraved" type="button">+ Act (+15%)</button>
-          <button id="ascend-btn" class="magic-btn font-engraved" type="button" style="background:rgba(18,14,26,0.9);border-color:var(--gold-dim);width:auto;padding:13px 16px;">Ascend &#8593;</button>
+          <button id="ascend-btn" class="magic-btn font-engraved" type="button" style="background:rgba(18,14,26,0.92);border-color:var(--gold-dim);width:auto;padding:13px 16px;">Ascend &#8593;</button>
         </div>
-      </div>
-
-      <!-- Rotating Epigraph Quote Seal -->
-      <div id="quote-seal" class="quote-seal">
-        <div id="quote-text" class="quote-seal-text"></div>
-        <div class="quote-seal-src font-ui">
-          <span id="quote-src"></span>
-          <span>Tap for echo &#8635;</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. CODEX (BOOK 1 CHARACTERS + SEFIROT & LAWS) ==================== -->
-    <section id="screen-codex" class="screen">
-      <div class="codex-switcher font-ui" role="tablist" aria-label="Codex sections">
-        <button id="codex-tab-chars" type="button" class="codex-tab-btn active" data-codex-pane="chars" role="tab">Book 1 Characters</button>
-        <button id="codex-tab-sefirot" type="button" class="codex-tab-btn" data-codex-pane="sefirot" role="tab">Sefirot &amp; Laws</button>
-      </div>
-
-      <!-- Sub-pane A: Book 1 Characters (40 souls / 8 volumes) -->
-      <div id="codex-pane-chars" class="codex-pane active">
-        <div class="divider-rune font-engraved" style="margin-top:6px;">Book 1 Chronicles &middot; Ch. 1&ndash;1,394</div>
-        <div class="search-wrap font-ui">
-          <span class="search-icon">&#8981;</span>
-          <input id="char-search" class="search-input" type="text" placeholder="Search character, alias, pathway, or chapter..." />
-          <button id="char-clear" class="search-clear" type="button">&#10005;</button>
-        </div>
-        <div id="volume-chips" class="chip-row font-ui"></div>
-        <div id="faction-chips" class="chip-row font-ui" style="margin-top:3px;"></div>
-        <div id="char-list" style="margin-top:6px;"></div>
-      </div>
-
-      <!-- Sub-pane B: Supreme Pillars, 9 Sefirot, Laws & Sealed Artifacts -->
-      <div id="codex-pane-sefirot" class="codex-pane">
-        <div class="divider-rune font-engraved" style="margin-top:6px;">Supreme Pillars</div>
-        <div class="pillar-strip" style="margin-bottom:14px;">
-          <div class="pillar-card" data-open-pathway="fool">
-            <img src="img/group_mysteries.jpg" alt="Lord of the Mysteries" />
-            <div class="pillar-overlay">
-              <div class="pillar-tag font-engraved">Pillar I</div>
-              <div class="pillar-name font-display">Lord of the Mysteries</div>
-              <div class="pillar-sefirah font-ui">Fool &middot; Error &middot; Door</div>
-            </div>
-          </div>
-          <div class="pillar-card" data-open-pathway="visionary">
-            <img src="img/group_god-almighty.jpg" alt="God Almighty" />
-            <div class="pillar-overlay">
-              <div class="pillar-tag font-engraved">Pillar II</div>
-              <div class="pillar-name font-display">God Almighty</div>
-              <div class="pillar-sefirah font-ui">5 Neighboring Paths</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="divider-rune font-engraved">The 9 Sefirot &amp; Pillars</div>
-        <div id="sefirot-list"></div>
-
-        <div class="divider-rune font-engraved">Laws of the Beyonder</div>
-        <div id="laws-list"></div>
-
-        <div class="divider-rune font-engraved">Sealed Artifact Grades</div>
-        <div id="artifacts-list"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- Full-screen Pathway Grimoire Sheet -->
-  <div id="pathway-sheet" aria-hidden="true">
+  <!-- ==================== FULLSCREEN SHEET 1: PATHWAY GRIMOIRE ==================== -->
+  <div id="pathway-sheet" class="reliquary-sheet" aria-hidden="true">
     <div id="sheet-drag-bar" class="sheet-drag-bar" aria-hidden="true">
       <div class="sheet-drag-handle"></div>
     </div>
-    <button id="sheet-close-btn" class="sheet-close-btn" type="button" aria-label="Close">&#10005;</button>
+    <button id="sheet-close-btn" class="sheet-close-btn" type="button" aria-label="Close Pathway">&#10005;</button>
     <div id="sheet-swipe-pill" class="sheet-swipe-pill font-engraved" aria-label="Cycle Pathways">
       <button type="button" id="sheet-prev-btn" class="sheet-cycle-btn" aria-label="Previous Pathway">&#8592;</button>
       <span>Swipe Paths</span>
       <button type="button" id="sheet-next-btn" class="sheet-cycle-btn" aria-label="Next Pathway">&#8594;</button>
     </div>
-    <div id="sheet-body"></div>
+    <div id="sheet-body" class="sheet-body-wrap"></div>
   </div>
 
-  <!-- Subtle Visual Swipe Indicator Above Bottom Nav (shown on Episodes/Pathways/Trials/Codex) -->
+  <!-- ==================== FULLSCREEN SHEET 2: SEQUENCE DOSSIER ==================== -->
+  <div id="sequence-sheet" class="reliquary-sheet" aria-hidden="true">
+    <div id="seq-drag-bar" class="sheet-drag-bar" aria-hidden="true">
+      <div class="sheet-drag-handle"></div>
+    </div>
+    <button id="seq-close-btn" class="sheet-close-btn" type="button" aria-label="Close Sequence">&#10005;</button>
+    <div id="seq-swipe-pill" class="sheet-swipe-pill font-engraved" aria-label="Cycle Sequences">
+      <button type="button" id="seq-prev-btn" class="sheet-cycle-btn" aria-label="Previous Sequence">&#8592;</button>
+      <span id="seq-pill-label">Swipe Seq</span>
+      <button type="button" id="seq-next-btn" class="sheet-cycle-btn" aria-label="Next Sequence">&#8594;</button>
+    </div>
+    <div id="seq-sheet-body" class="sheet-body-wrap"></div>
+  </div>
+
+  <!-- ==================== FULLSCREEN SHEET 3: CHARACTER JOURNEY CHRONICLE ==================== -->
+  <div id="character-sheet" class="reliquary-sheet" aria-hidden="true">
+    <div id="char-drag-bar" class="sheet-drag-bar" aria-hidden="true">
+      <div class="sheet-drag-handle"></div>
+    </div>
+    <button id="char-close-btn" class="sheet-close-btn" type="button" aria-label="Close Character">&#10005;</button>
+    <div id="char-swipe-pill" class="sheet-swipe-pill font-engraved" aria-label="Cycle Characters">
+      <button type="button" id="char-prev-btn" class="sheet-cycle-btn" aria-label="Previous Character">&#8592;</button>
+      <span id="char-pill-label">Swipe Souls</span>
+      <button type="button" id="char-next-btn" class="sheet-cycle-btn" aria-label="Next Character">&#8594;</button>
+    </div>
+    <div id="char-sheet-body" class="sheet-body-wrap"></div>
+  </div>
+
+  <!-- Subtle Visual Swipe Indicator Above Bottom Nav -->
   <div id="swipe-indicator" class="font-ui" aria-label="Swipe between realms">
     <button type="button" class="swipe-chev" id="swipe-prev-tab" aria-label="Previous tab">&#8249;</button>
     <div class="swipe-dots" id="swipe-dots">
-      <button type="button" class="swipe-dot" data-tab="world" aria-label="World"></button>
-      <button type="button" class="swipe-dot" data-tab="episodes" aria-label="Episodes"></button>
+      <button type="button" class="swipe-dot active" data-tab="sanctum" aria-label="Sanctum"></button>
       <button type="button" class="swipe-dot" data-tab="pathways" aria-label="Pathways"></button>
-      <button type="button" class="swipe-dot" data-tab="divination" aria-label="Trials"></button>
-      <button type="button" class="swipe-dot" data-tab="codex" aria-label="Codex"></button>
+      <button type="button" class="swipe-dot" data-tab="characters" aria-label="Characters"></button>
+      <button type="button" class="swipe-dot" data-tab="sefirot" aria-label="Sefirot"></button>
+      <button type="button" class="swipe-dot" data-tab="trials" aria-label="Trials"></button>
     </div>
     <button type="button" class="swipe-chev" id="swipe-next-tab" aria-label="Next tab">&#8250;</button>
   </div>
 
   <!-- Pixel Thumb-Friendly Bottom Navigation -->
   <nav id="bottom-nav" class="font-ui">
-    <button class="nav-item nav-item-play active" data-tab="world" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><polygon points="10 14 14 10 16 16 10 14" fill="currentColor" stroke="none"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
-      <span>World</span>
-    </button>
-    <button class="nav-item" data-tab="episodes" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-      <span>Episodes</span>
+    <button class="nav-item active" data-tab="sanctum" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 6v11a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1V9l8-6z"/></svg>
+      <span>Sanctum</span>
     </button>
     <button class="nav-item" data-tab="pathways" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 6v2M12 16v2"/></svg>
       <span>Pathways</span>
     </button>
-    <button class="nav-item" data-tab="divination" type="button">
+    <button class="nav-item nav-item-accent" data-tab="characters" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><circle cx="12" cy="9.5" r="2.3"/><path d="M8.5 15c.7-1.7 2-2.5 3.5-2.5s2.8.8 3.5 2.5"/></svg>
+      <span>Characters</span>
+    </button>
+    <button class="nav-item" data-tab="sefirot" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 20 8 17 19 7 19 4 8 12 2"/><circle cx="12" cy="12" r="2.6"/></svg>
+      <span>Sefirot</span>
+    </button>
+    <button class="nav-item" data-tab="trials" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
       <span>Trials</span>
-    </button>
-    <button class="nav-item" data-tab="codex" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M8 7h8M8 11h6"/></svg>
-      <span>Codex</span>
     </button>
   </nav>
 
@@ -302,13 +450,13 @@
   <div id="toast" class="font-ui"></div>
 
   <script src="data.js"></script>
-  <script src="world-data.js"></script>
-  <script src="episodes-data.js"></script>
+  <script src="chars-early.js"></script>
+  <script src="chars-late.js"></script>
+  <script src="seq-lore-a.js"></script>
+  <script src="seq-lore-b.js"></script>
   <script src="audio.js"></script>
   <script src="fx.js"></script>
   <script src="game.js"></script>
-  <script src="world.js"></script>
-  <script src="episodes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
