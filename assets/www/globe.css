@@ -1,0 +1,867 @@
+/* ============================================================
+   SEFIRAH v5.0.0 — 3D GLOBE & FLAT ATLAS EXPLORER STYLES
+   Obsidian & Burgundy Velvet · Antique Champagne Gold · Crimson Moon
+   Locked 60fps Pixel OLED: zero blur filters
+   ============================================================ */
+
+.globe-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: calc(100dvh - var(--nav-h, 70px));
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 60% at 50% 42%, #131126 0%, #090612 52%, #030207 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  contain: layout style;
+}
+
+.globe-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.globe-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.globe-flat-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #040a14;
+  display: none;
+  touch-action: none;
+}
+
+.globe-root.is-flat .globe-flat-wrap {
+  display: block;
+}
+
+.globe-root.is-flat .globe-canvas-3d {
+  display: none;
+}
+
+.globe-flat-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.globe-flat-img,
+.globe-flat-clouds {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.globe-flat-clouds {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+
+.globe-flat-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(217, 178, 99, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 178, 99, 0.14) 1px, transparent 1px);
+  background-size: 8.3333% 16.6666%;
+}
+
+/* ==================== PIN OVERLAY LAYER ==================== */
+.globe-pins-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.globe-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  margin: 0;
+  color: var(--ink, #f6ede0);
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease;
+  outline: none;
+}
+
+.globe-pin.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.globe-pin-dot-wrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.globe-pin-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--pin-color, #d9b263);
+  opacity: 0.52;
+  transform: scale(0.9);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.globe-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pin-color, #d9b263);
+  border: 1.5px solid #09060d;
+  box-shadow: 0 0 8px var(--pin-glow, rgba(217, 178, 99, 0.72));
+}
+
+.globe-pin[data-cat="empire"] {
+  --pin-color: #f5d27b;
+  --pin-glow: rgba(245, 210, 123, 0.85);
+}
+
+.globe-pin[data-cat="empire"] .globe-pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.globe-pin[data-cat="city"] {
+  --pin-color: #e9dfd0;
+  --pin-glow: rgba(233, 223, 208, 0.65);
+}
+
+.globe-pin[data-cat="sea"] {
+  --pin-color: #6ab9f2;
+  --pin-glow: rgba(106, 185, 242, 0.8);
+}
+
+.globe-pin[data-cat="mythic"] {
+  --pin-color: #b79bf5;
+  --pin-glow: rgba(183, 155, 245, 0.85);
+}
+
+.globe-pin[data-cat="forbidden"] {
+  --pin-color: #f05a68;
+  --pin-glow: rgba(240, 90, 104, 0.9);
+}
+
+.globe-pin-stem {
+  width: 1px;
+  height: 7px;
+  background: linear-gradient(to bottom, var(--pin-color, #d9b263), transparent);
+  opacity: 0.7;
+  margin-top: -1px;
+}
+
+.globe-pin-label {
+  margin-top: 1px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: rgba(8, 5, 13, 0.88);
+  border: 1px solid rgba(217, 178, 99, 0.34);
+  color: #f6ede0;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 9.8px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+
+.globe-pin-sub {
+  margin-top: 1px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: #d9b263;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  opacity: 0.88;
+}
+
+.globe-pin.is-label-hidden .globe-pin-label,
+.globe-pin.is-label-hidden .globe-pin-sub,
+.globe-pin.is-label-hidden .globe-pin-stem {
+  display: none;
+}
+
+.globe-pin.is-epoch-hub .globe-pin-ring {
+  opacity: 0.92;
+  border-width: 1.6px;
+  transform: scale(1.28);
+}
+
+.globe-pin.is-selected {
+  z-index: 20 !important;
+}
+
+.globe-pin.is-selected .globe-pin-ring {
+  opacity: 1;
+  border-color: #f7e3ae;
+  border-width: 2px;
+  transform: scale(1.65);
+  box-shadow: 0 0 12px rgba(247, 227, 174, 0.72);
+}
+
+.globe-pin.is-selected .globe-pin-label {
+  background: rgba(34, 16, 26, 0.96);
+  border-color: #f5d27b;
+  color: #f7e3ae;
+}
+
+/* Center subtle reticle shown only on brief fly-to? Kept invisible by default. */
+.globe-hud-top {
+  position: absolute;
+  top: calc(var(--safe-top, 24px) + 60px);
+  left: 12px;
+  right: 12px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.globe-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.globe-seg {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(11, 7, 17, 0.92);
+  border: 1px solid rgba(217, 178, 99, 0.34);
+  border-radius: 999px;
+  padding: 2px;
+  pointer-events: auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.globe-seg-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted, #988b78);
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.globe-seg-btn.is-active {
+  background: linear-gradient(135deg, rgba(217, 178, 99, 0.3), rgba(145, 39, 53, 0.36));
+  color: #f7e3ae;
+  box-shadow: inset 0 0 0 1px rgba(217, 178, 99, 0.48);
+}
+
+/* Epoch bar */
+.globe-epoch-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  padding: 2px 0;
+}
+
+.globe-epoch-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.globe-epoch-btn {
+  appearance: none;
+  flex: 1 1 0;
+  text-align: center;
+  border: 1px solid rgba(217, 178, 99, 0.28);
+  background: rgba(11, 7, 17, 0.92);
+  color: var(--ink-soft, #cdc0ab);
+  border-radius: 999px;
+  padding: 5px 6px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.globe-epoch-btn.is-active {
+  border-color: var(--ep-color, #d9b263);
+  background: rgba(29, 15, 28, 0.95);
+  color: #f7e3ae;
+  box-shadow: 0 0 12px rgba(217, 178, 99, 0.24);
+}
+
+.globe-epoch-banner {
+  pointer-events: auto;
+  max-width: 100%;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(10, 6, 16, 0.9);
+  border: 1px solid rgba(217, 178, 99, 0.26);
+  border-left: 3px solid var(--ep-color, #d9b263);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.globe-epoch-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.globe-epoch-banner-title {
+  font-family: "Palatino Linotype", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f7e3ae;
+}
+
+.globe-epoch-banner-era {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 9.5px;
+  color: var(--ink-muted, #988b78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.globe-epoch-banner-caption {
+  margin-top: 2px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 10.5px;
+  line-height: 1.32;
+  color: var(--ink-soft, #cdc0ab);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==================== RIGHT ZOOM CONTROLS ==================== */
+.globe-zoom-rail {
+  position: absolute;
+  right: 12px;
+  bottom: calc(var(--nav-h, 70px) + var(--safe-bot, 16px) + 74px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.globe-zoom-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 178, 99, 0.42);
+  background: rgba(12, 8, 19, 0.94);
+  color: #f7e3ae;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.globe-zoom-btn:active {
+  transform: scale(0.92);
+  border-color: #f7e3ae;
+}
+
+.globe-zoom-btn.is-reset {
+  font-size: 15px;
+}
+
+/* ==================== BOTTOM HUD (COORDS + REGION FLY CHIPS) ==================== */
+.globe-hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h, 70px) + var(--safe-bot, 16px) + 10px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.globe-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.globe-coord-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(9, 6, 14, 0.88);
+  border: 1px solid rgba(217, 178, 99, 0.24);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  color: #e8cfa0;
+  letter-spacing: 0.04em;
+}
+
+.globe-renderer-tag {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #988b78);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(9, 6, 14, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.globe-region-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  padding-bottom: 2px;
+}
+
+.globe-region-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.globe-region-chip {
+  appearance: none;
+  border: 1px solid rgba(217, 178, 99, 0.34);
+  background: rgba(13, 8, 20, 0.92);
+  color: #f6ede0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+
+.globe-region-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--reg-color, #d9b263);
+}
+
+.globe-region-chip:active {
+  transform: scale(0.96);
+  border-color: #f7e3ae;
+}
+
+/* ==================== LOCATION DOSSIER SHEET ==================== */
+.globe-loc-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 76%;
+  z-index: 40;
+  background: linear-gradient(180deg, #1b1121 0%, #0d0812 100%);
+  border-top: 1.5px solid rgba(217, 178, 99, 0.52);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.72);
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  padding-bottom: calc(var(--nav-h, 70px) + var(--safe-bot, 16px) + 8px);
+}
+
+.globe-loc-sheet.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.globe-loc-sheet.is-dragging {
+  transition: none;
+}
+
+.globe-sheet-handle-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px 6px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.globe-sheet-grabber {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(217, 178, 99, 0.45);
+}
+
+.globe-sheet-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 10px;
+  border-bottom: 1px solid rgba(217, 178, 99, 0.2);
+}
+
+.globe-sheet-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.globe-cat-badge {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--cat-color, #d9b263);
+  color: var(--cat-color, #d9b263);
+  background: rgba(15, 9, 20, 0.85);
+}
+
+.globe-cat-badge[data-cat="empire"] { --cat-color: #f5d27b; }
+.globe-cat-badge[data-cat="city"] { --cat-color: #e9dfd0; }
+.globe-cat-badge[data-cat="sea"] { --cat-color: #6ab9f2; }
+.globe-cat-badge[data-cat="mythic"] { --cat-color: #b79bf5; }
+.globe-cat-badge[data-cat="forbidden"] { --cat-color: #f0606d; }
+
+.globe-sheet-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: var(--ink-muted, #988b78);
+}
+
+.globe-sheet-title {
+  margin: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-variant-caps: small-caps;
+  font-size: 21px;
+  line-height: 1.15;
+  color: #f7e3ae;
+  letter-spacing: 0.06em;
+}
+
+.globe-sheet-region {
+  margin-top: 2px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11px;
+  color: var(--ink-soft, #cdc0ab);
+}
+
+.globe-sheet-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 178, 99, 0.36);
+  background: rgba(24, 14, 28, 0.94);
+  color: #f6ede0;
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.globe-sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.globe-sheet-summary {
+  margin: 0;
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink, #f6ede0);
+}
+
+.globe-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.globe-meta-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(12, 8, 18, 0.85);
+  border: 1px solid rgba(217, 178, 99, 0.22);
+}
+
+.globe-meta-lbl {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold, #d9b263);
+  margin-bottom: 3px;
+}
+
+.globe-meta-val {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink, #f6ede0);
+}
+
+.globe-sec-title {
+  margin: 0 0 6px;
+  font-family: "Palatino Linotype", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8cfa0;
+}
+
+.globe-epoch-hist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.globe-epoch-row {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(11, 7, 17, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.globe-epoch-row.is-current {
+  background: rgba(48, 22, 34, 0.76);
+  border-color: rgba(217, 178, 99, 0.48);
+}
+
+.globe-epoch-num {
+  font-family: "Palatino Linotype", Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #d9b263;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 6px;
+  background: rgba(217, 178, 99, 0.12);
+}
+
+.globe-epoch-text {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--ink-soft, #cdc0ab);
+}
+
+.globe-epoch-row.is-current .globe-epoch-text {
+  color: #f6ede0;
+}
+
+.globe-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.globe-link-chip {
+  appearance: none;
+  border: 1px solid rgba(217, 178, 99, 0.36);
+  background: rgba(24, 15, 30, 0.92);
+  color: #f7e3ae;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.globe-link-chip.is-char {
+  border-color: rgba(159, 142, 232, 0.4);
+  color: #dfd6ff;
+}
+
+.globe-link-chip.is-landmark {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(14, 10, 21, 0.85);
+  color: var(--ink-soft, #cdc0ab);
+  cursor: default;
+}
+
+.globe-link-chip:active:not(.is-landmark) {
+  transform: scale(0.95);
+  background: rgba(217, 178, 99, 0.22);
+}
+
+.globe-sheet-foot {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 6px;
+  border-top: 1px solid rgba(217, 178, 99, 0.18);
+  flex-shrink: 0;
+}
+
+.globe-foot-btn {
+  flex: 1 1 0;
+  appearance: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid rgba(217, 178, 99, 0.42);
+  background: linear-gradient(135deg, rgba(217, 178, 99, 0.2), rgba(40, 13, 23, 0.78));
+  color: #f7e3ae;
+}
+
+.globe-foot-btn.is-ghost {
+  background: rgba(14, 9, 20, 0.88);
+  color: var(--ink-soft, #cdc0ab);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Loading status veil while textures decode */
+.globe-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  background: rgba(5, 3, 8, 0.72);
+  transition: opacity 0.35s ease;
+}
+
+.globe-loading.is-done {
+  opacity: 0;
+}
+
+.globe-loading-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(217, 178, 99, 0.2);
+  border-top-color: #f5d27b;
+  animation: globeSpin 0.9s linear infinite;
+}
+
+.globe-loading-txt {
+  font-family: "Palatino Linotype", Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e8cfa0;
+}
+
+@keyframes globeSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Compact screen tweaks for smaller phones */
+@media (max-height: 700px) {
+  .globe-hud-top {
+    top: calc(var(--safe-top, 20px) + 54px);
+    gap: 5px;
+  }
+  .globe-epoch-banner-caption {
+    -webkit-line-clamp: 1;
+  }
+}
